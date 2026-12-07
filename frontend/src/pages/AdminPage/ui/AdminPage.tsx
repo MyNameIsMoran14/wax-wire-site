@@ -11,8 +11,9 @@ import { GenresTab } from './GenresTab'
 import { OrdersTab } from './OrdersTab'
 import { ProductFormDialog } from './ProductFormDialog'
 import { ProductsTab } from './ProductsTab'
+import { UsersTab } from './UsersTab'
 
-type AdminTab = 'products' | 'genres' | 'orders'
+type AdminTab = 'products' | 'genres' | 'orders' | 'users'
 
 const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   new: 'Новый',
@@ -85,12 +86,16 @@ export function AdminPage() {
           sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', rowGap: 2 }}
         >
           <Tabs
+            variant="scrollable"
+            scrollButtons="auto"
+            aria-label="Разделы админ-панели"
             value={tab}
             onChange={(_, value: AdminTab) => setTab(value)}
             slotProps={{ indicator: { sx: { display: 'none' } } }}
             sx={{
               minHeight: 0,
               width: 'fit-content',
+              maxWidth: '100%',
               bgcolor: 'background.default',
               borderRadius: 999,
               p: 0.5,
@@ -114,6 +119,7 @@ export function AdminPage() {
             <Tab value="products" label="Товары" />
             <Tab value="genres" label="Жанры" />
             <Tab value="orders" label="Заказы" />
+            <Tab value="users" label="Пользователи" />
           </Tabs>
 
           {tab === 'products' ? (
@@ -139,7 +145,7 @@ export function AdminPage() {
                 Добавить
               </Button>
             </Stack>
-          ) : (
+          ) : tab === 'orders' ? (
             <Select
               size="small"
               displayEmpty
@@ -154,7 +160,7 @@ export function AdminPage() {
                 </MenuItem>
               ))}
             </Select>
-          )}
+          ) : null}
         </Stack>
 
         {tab === 'genres' && genreError && <Alert severity="error">{genreError}</Alert>}
@@ -163,8 +169,10 @@ export function AdminPage() {
           <ProductsTab onEditProduct={openEditProduct} />
         ) : tab === 'genres' ? (
           <GenresTab />
-        ) : (
+        ) : tab === 'orders' ? (
           <OrdersTab statusFilter={orderStatusFilter || undefined} />
+        ) : (
+          <UsersTab />
         )}
       </Stack>
       <Footer />

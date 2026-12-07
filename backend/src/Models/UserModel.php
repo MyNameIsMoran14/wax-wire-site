@@ -32,6 +32,66 @@ class UserModel
         ]);
     }
 
+    public static function all(): array
+    {
+        return Database::table('users')->orderBy('id', 'desc')->get();
+    }
+
+    public static function createByAdmin(int $actorId, string $email, string $passwordHash, string $name, string $role): array
+    {
+        if (!in_array($role, ['user', 'admin'], true)) {
+            throw new \InvalidArgumentException('Unknown role');
+        }
+        $pdo = Database::connection();
+        $pdo->exec('BEGIN IMMEDIATE');
+        try {
+            // Recheck inside the write lock in case another admin revoked access.
+            if ((self::findById($actorId)['role'] ?? null) !== 'admin') {
+                throw new \DomainException('forbidden', 403);
+            }
+            if (self::findByEmail($email) !== null) {
+                throw new \DomainException('email_taken', 409);
+            }
+            $id = self::create($email, $passwordHash, $name);
+            Database::table('users')->where('id', $id)->update(['role' => $role]);
+            $user = self::findById($id);
+            $pdo->exec('COMMIT');
+            return $user;
+        } catch (\Throwable $error) {
+            $pdo->exec('ROLLBACK');
+            throw $error;
+        }
+    }
+
+    public static function changeRoleByAdmin(int $actorId, int $userId, string $role): array
+    {
+        if (!in_array($role, ['user', 'admin'], true)) {
+            throw new \InvalidArgumentException('Unknown role');
+        }
+        $pdo = Database::connection();
+        $pdo->exec('BEGIN IMMEDIATE');
+        try {
+            if ((self::findById($actorId)['role'] ?? null) !== 'admin') {
+                throw new \DomainException('forbidden', 403);
+            }
+            $user = self::findById($userId);
+            if ($user === null) {
+                throw new \DomainException('user_not_found', 404);
+            }
+            if ($user['role'] === 'admin' && $role === 'user'
+                && Database::table('users')->where('role', 'admin')->count() <= 1) {
+                throw new \DomainException('last_admin', 409);
+            }
+            Database::table('users')->where('id', $userId)->update(['role' => $role]);
+            $user['role'] = $role;
+            $pdo->exec('COMMIT');
+            return $user;
+        } catch (\Throwable $error) {
+            $pdo->exec('ROLLBACK');
+            throw $error;
+        }
+    }
+
     public static function updateProfile(int $id, string $name, string $email): void
     {
         Database::table('users')->where('id', $id)->update([

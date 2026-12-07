@@ -48,8 +48,8 @@ info:
     | 400 | `validation_error`, `invalid_request_body` | Некорректные данные в запросе |
     | 401 | `unauthorized`, `invalid_credentials` | Нет токена/истёк — refresh или login; `invalid_credentials` — неверный email/пароль |
     | 403 | `forbidden` | Не хватает роли (например, не admin) |
-    | 404 | `not_found`, `product_not_found`, `order_not_found`, `cart_item_not_found` | Ресурс не найден или не принадлежит тебе |
-    | 409 | `email_taken`, `cart_empty`, `insufficient_stock` | Конфликт состояния |
+    | 404 | `not_found`, `product_not_found`, `order_not_found`, `cart_item_not_found`, `user_not_found` | Ресурс не найден или не принадлежит тебе |
+    | 409 | `email_taken`, `cart_empty`, `insufficient_stock`, `last_admin` | Конфликт состояния |
     | 429 | `rate_limit_exceeded` | Слишком много попыток `/auth/login` или `/auth/register` с одного IP — подождать и повторить |
     | 500 | `internal_error` | Ошибка сервера |
 
@@ -71,7 +71,7 @@ tags:
   - name: Profile
     description: Профиль текущего пользователя
   - name: Admin
-    description: Управление товарами/жанрами/заказами (role=admin)
+    description: Управление товарами, жанрами, заказами и пользователями (role=admin)
 
 components:
   securitySchemes:
@@ -670,6 +670,84 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { description: Статус заказа не позволяет его отменить (order_not_cancellable) }
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Список пользователей
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: Аккаунты пользователей
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Создать пользователя или администратора
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, minLength: 1 }
+                email: { type: string, format: email }
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  description: Максимум 72 байта UTF-8
+                role: { type: string, enum: [user, admin], default: user }
+      responses:
+        '201':
+          description: Созданный аккаунт
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: Email занят (email_taken) }
+
+  /admin/users/{id}/role:
+    patch:
+      tags: [Admin]
+      summary: Назначить роль пользователя или администратора
+      description: Новые права действуют со следующего запроса, включая ранее выданные токены. Снять роль у последнего администратора нельзя.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [user, admin] }
+      responses:
+        '200':
+          description: Аккаунт с обновлённой ролью
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Пользователь не найден (user_not_found) }
+        '409': { description: Последний администратор (last_admin) }
 
   /admin/products:
     get:

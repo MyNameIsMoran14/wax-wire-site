@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Регистрация маршрутов. $router создаётся в public/index.php и передаётся сюда.
 
 use App\Controllers\Admin\GenreController as AdminGenreController;
+use App\Controllers\Admin\UserController as AdminUserController;
 use App\Controllers\Admin\OrderController as AdminOrderController;
 use App\Controllers\Admin\ProductController as AdminProductController;
 use App\Controllers\AuthController;
@@ -30,6 +31,10 @@ $router->delete('/api/v1/auth/me/images/{kind}', [ProfileImageController::class,
 $router->get('/api/v1/genres', [GenreController::class, 'index']);
 $router->get('/api/v1/products', [ProductController::class, 'index']);
 $router->get('/api/v1/products/{id}', [ProductController::class, 'show']);
+
+$router->get('/api/v1/admin/users', [AdminUserController::class, 'index']);
+$router->post('/api/v1/admin/users', [AdminUserController::class, 'store']);
+$router->patch('/api/v1/admin/users/{id}/role', [AdminUserController::class, 'updateRole']);
 
 $router->get('/api/v1/admin/products', [AdminProductController::class, 'index']);
 $router->post('/api/v1/admin/products', [AdminProductController::class, 'store']);

@@ -1,3 +1,16 @@
+import type { User, UserRole } from '@/entities/user'
+
+export interface AdminUser extends User {
+  created_at: string
+}
+
+export interface CreateUserPayload {
+  name: string
+  email: string
+  password: string
+  role: UserRole
+}
+
 export type ProductType = 'vinyl' | 'cd' | 'equipment'
 
 export interface Genre {

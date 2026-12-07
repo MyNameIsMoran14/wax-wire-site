@@ -1,5 +1,6 @@
+import type { UserRole } from '@/entities/user'
 import { httpClient } from '@/shared/api/httpClient'
-import type { AdminOrder, AdminProduct, Genre, OrderStatus, ProductFormValues } from './types'
+import type { AdminOrder, AdminProduct, AdminUser, CreateUserPayload, Genre, OrderStatus, ProductFormValues } from './types'
 
 function toPayload(values: ProductFormValues) {
   return {
@@ -15,6 +16,12 @@ function toPayload(values: ProductFormValues) {
 }
 
 export const adminApi = {
+  fetchUsers: () => httpClient.get<AdminUser[]>('/admin/users'),
+  createUser: (values: CreateUserPayload) => httpClient.post<AdminUser>('/admin/users', {
+    ...values, name: values.name.trim(), email: values.email.trim(),
+  }),
+  updateUserRole: (id: number, role: UserRole) => httpClient.patch<AdminUser>(`/admin/users/${id}/role`, { role }),
+
   fetchProducts: () => httpClient.get<AdminProduct[]>('/admin/products'),
   createProduct: (values: ProductFormValues) => httpClient.post<AdminProduct>('/admin/products', toPayload(values)),
   updateProduct: (id: number, values: ProductFormValues) =>
