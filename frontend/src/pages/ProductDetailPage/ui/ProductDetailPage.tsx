@@ -114,7 +114,7 @@ export function ProductDetailPage() {
             }}
           />
 
-          <Stack spacing={3} sx={{ flexGrow: 1 }}>
+          <Stack spacing={3} sx={{ flexGrow: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
             <Stack spacing={0.5}>
               <Typography variant="overline" color="text.secondary">
                 {TYPE_LABELS[item.type] ?? item.type}
@@ -136,7 +136,7 @@ export function ProductDetailPage() {
               {item.stock > 0 ? `В наличии: ${item.stock} шт.` : 'Нет в наличии'}
             </Typography>
 
-            <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <Stack direction="row" sx={{ alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
                 <IconButton
                   size="small"
