@@ -75,15 +75,14 @@ export function AdminPage() {
   return (
     <Stack sx={{ minHeight: '100vh' }}>
       <Header />
-      <Stack spacing={3} sx={{ px: { xs: 3, md: 8 }, py: 6 }}>
+      <Stack spacing={3} sx={{ px: { xs: 2, md: 8 }, py: 6, minWidth: 0 }}>
         <Typography variant="h4" sx={{ fontWeight: 700 }}>
           Админ-панель
         </Typography>
 
         <Stack
           direction="row"
-          spacing={2}
-          sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', rowGap: 2 }}
+          sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, minWidth: 0 }}
         >
           <Tabs
             variant="scrollable"
@@ -127,7 +126,7 @@ export function AdminPage() {
               Добавить товар
             </Button>
           ) : tab === 'genres' ? (
-            <Stack component="form" direction="row" spacing={1.5} onSubmit={handleCreateGenre}>
+            <Stack component="form" direction={{ xs: 'column', sm: 'row' }} spacing={1.5} onSubmit={handleCreateGenre} sx={{ width: { xs: '100%', sm: 'auto' }, minWidth: 0 }}>
               <TextField
                 size="small"
                 placeholder="Новый жанр"

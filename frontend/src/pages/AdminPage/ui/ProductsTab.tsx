@@ -79,6 +79,8 @@ export function ProductsTab({ onEditProduct }: ProductsTabProps) {
       <Box
         sx={{
           overflowX: 'auto',
+          minWidth: 0,
+          maxWidth: '100%',
           bgcolor: 'background.paper',
           borderRadius: 3,
           border: '1px solid',
@@ -86,7 +88,7 @@ export function ProductsTab({ onEditProduct }: ProductsTabProps) {
           boxShadow: '0 2px 16px rgba(23,20,15,0.05)',
         }}
       >
-        <Table size="small">
+        <Table size="small" sx={{ minWidth: 720 }}>
           <TableHead>
             <TableRow sx={{ '& .MuiTableCell-root': { fontWeight: 600, color: 'text.secondary', border: 0 } }}>
               <TableCell>Обложка</TableCell>

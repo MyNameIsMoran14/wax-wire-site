@@ -130,7 +130,7 @@ export function ProductFormDialog({ open, product, genres, submitting, error, on
             <TextField label="Название" value={values.title} onChange={(e) => set('title', e.target.value)} required fullWidth />
             <TextField label="Исполнитель / бренд" value={values.artist} onChange={(e) => set('artist', e.target.value)} required fullWidth />
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <TextField
                 select
                 label="Тип"
@@ -160,7 +160,7 @@ export function ProductFormDialog({ open, product, genres, submitting, error, on
               </TextField>
             </Stack>
 
-            <Stack direction="row" spacing={2}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <TextField label="Цена, ₽" value={values.price} onChange={(e) => set('price', e.target.value)} required fullWidth />
               <TextField
                 label="Остаток"
@@ -183,7 +183,7 @@ export function ProductFormDialog({ open, product, genres, submitting, error, on
             />
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
+        <DialogActions sx={{ px: 3, pb: 3, flexWrap: 'wrap', gap: 1 }}>
           <Button onClick={onClose} color="inherit" sx={{ borderRadius: 999 }}>
             Отмена
           </Button>
