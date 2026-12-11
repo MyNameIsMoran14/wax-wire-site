@@ -55,7 +55,7 @@ export function CartPage() {
             <Stack spacing={3} sx={{ maxWidth: 640 }}>
               <Stack spacing={2}>
                 {cart.data.items.map(({ product, quantity }) => (
-                  <Stack key={product.id} direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                  <Box key={product.id} sx={{ display: 'grid', gridTemplateColumns: { xs: '64px minmax(0, 1fr) 32px', sm: '64px minmax(0, 1fr) auto auto 32px' }, alignItems: 'center', gap: 2 }}>
                     <Box
                       component={RouterLink}
                       to={`/catalog/${product.id}`}
@@ -70,12 +70,11 @@ export function CartPage() {
                         backgroundPosition: 'center',
                       }}
                     />
-                    <Stack sx={{ flexGrow: 1, minWidth: 0 }}>
+                    <Stack sx={{ minWidth: 0 }}>
                       <Typography
                         component={RouterLink}
                         to={`/catalog/${product.id}`}
-                        noWrap
-                        sx={{ fontWeight: 600, color: 'inherit', textDecoration: 'none' }}
+                        sx={{ fontWeight: 600, color: 'inherit', textDecoration: 'none', overflowWrap: 'anywhere' }}
                       >
                         {product.artist} — {product.title}
                       </Typography>
@@ -84,34 +83,37 @@ export function CartPage() {
                       </Typography>
                     </Stack>
 
-                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-                      <IconButton
-                        size="small"
-                        disabled={quantity <= 1}
-                        onClick={() => setQuantity.mutate({ productId: product.id, quantity: quantity - 1 })}
-                        aria-label="Уменьшить количество"
-                      >
-                        −
-                      </IconButton>
-                      <Typography sx={{ minWidth: 20, textAlign: 'center' }}>{quantity}</Typography>
-                      <IconButton
-                        size="small"
-                        disabled={quantity >= product.stock}
-                        onClick={() => setQuantity.mutate({ productId: product.id, quantity: quantity + 1 })}
-                        aria-label="Увеличить количество"
-                      >
-                        +
-                      </IconButton>
-                    </Stack>
+                    <Box sx={{ display: { xs: 'flex', sm: 'contents' }, gridColumn: '1 / -1', gridRow: 2, alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                        <IconButton
+                          size="small"
+                          disabled={quantity <= 1 || setQuantity.isPending}
+                          onClick={() => setQuantity.mutate({ productId: product.id, quantity: quantity - 1 })}
+                          aria-label="Уменьшить количество"
+                        >
+                          −
+                        </IconButton>
+                        <Typography sx={{ minWidth: 20, textAlign: 'center' }}>{quantity}</Typography>
+                        <IconButton
+                          size="small"
+                          disabled={quantity >= product.stock || setQuantity.isPending}
+                          onClick={() => setQuantity.mutate({ productId: product.id, quantity: quantity + 1 })}
+                          aria-label="Увеличить количество"
+                        >
+                          +
+                        </IconButton>
+                      </Stack>
 
-                    <Typography sx={{ minWidth: 110, textAlign: 'right', fontWeight: 600 }}>
-                      {formatMoney(Number(product.price) * quantity)} ₽
-                    </Typography>
+                      <Typography sx={{ textAlign: 'right', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                        {formatMoney(Number(product.price) * quantity)} ₽
+                      </Typography>
 
-                    <IconButton size="small" onClick={() => removeItem.mutate(product.id)} aria-label="Убрать из корзины">
+                    </Box>
+
+                    <IconButton size="small" onClick={() => removeItem.mutate(product.id)} aria-label="Убрать из корзины" sx={{ gridColumn: { xs: 3, sm: 5 }, gridRow: 1 }}>
                       <Delete fontSize="small" />
                     </IconButton>
-                  </Stack>
+                  </Box>
                 ))}
               </Stack>
 
