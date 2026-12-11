@@ -21,8 +21,10 @@ client.interceptors.request.use((config) => {
 })
 
 let refreshPromise: Promise<string | null> | null = null
+let logoutPromise: Promise<void> | null = null
 
 async function refreshAccessToken(): Promise<string | null> {
+  if (logoutPromise) return null
   if (!refreshPromise) {
     refreshPromise = axios
       .post<{ accessToken: string }>(`${env.apiUrl}/auth/refresh`, undefined, { withCredentials: true })
@@ -54,7 +56,7 @@ client.interceptors.response.use(
   async (error: AxiosError) => {
     const original = error.config as RetryableConfig | undefined
 
-    if (error.response?.status === 401 && original && !original._retry && original.url !== '/auth/refresh') {
+    if (error.response?.status === 401 && original && !original._retry && original.url !== '/auth/refresh' && !logoutPromise) {
       const newToken = await refreshAccessToken()
       if (newToken) {
         original._retry = true
@@ -67,6 +69,25 @@ client.interceptors.response.use(
     return Promise.reject(toApiError(error))
   },
 )
+
+// Wait for an ongoing refresh before clearing its newly rotated cookie.
+export function logoutSession(): Promise<void> {
+  if (!logoutPromise) {
+    logoutPromise = (async () => {
+      await refreshPromise
+      try {
+        await axios.post(`${env.apiUrl}/auth/logout`, undefined, { withCredentials: true })
+        tokenStorage.set(null)
+      } catch (error) {
+        if (axios.isAxiosError(error)) throw toApiError(error)
+        throw error
+      }
+    })().finally(() => {
+      logoutPromise = null
+    })
+  }
+  return logoutPromise
+}
 
 export const httpClient = {
   get: <T>(path: string) => client.get<T>(path).then((res) => res.data),

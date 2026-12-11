@@ -319,8 +319,9 @@ paths:
   /auth/logout:
     post:
       tags: [Auth]
-      summary: Выйти (отозвать refresh token)
-      security: [{ BearerAuth: [] }]
+      summary: Выйти (отозвать refresh token и удалить cookie)
+      description: Сессия определяется по HttpOnly-cookie refresh_token. Запрос отправляется с credentials, истёкший access token не мешает выходу. Повторный выход возвращает 204.
+      security: []
       responses:
         '204': { description: Готово }
 

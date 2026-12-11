@@ -278,8 +278,7 @@ class AuthController
 
     public function logout(Request $request): void
     {
-        Auth::requireAuth($request);
-
+        // The HttpOnly refresh cookie identifies the session even after JWT expiry.
         $token = $request->cookie(self::REFRESH_COOKIE);
         if ($token !== null) {
             RefreshTokenModel::revoke(Auth::hashRefreshToken($token));

@@ -1,11 +1,12 @@
 import { resolveAssetUrl } from '@/shared/config/env'
 import { KeyboardArrowDown } from '@mui/icons-material'
-import { AppBar, Avatar, Badge, Button, InputBase, Menu, MenuItem, Stack, Toolbar, Typography } from '@mui/material'
+import { Alert, AppBar, Avatar, Badge, Button, InputBase, Menu, MenuItem, Stack, Toolbar, Typography } from '@mui/material'
 import { type FormEvent, useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useCart } from '@/entities/cart'
 import { useFavorites } from '@/entities/favorite'
 import { useAuthStore } from '@/entities/user'
+import { useLogout } from '@/features/auth/logout'
 
 const NAV_LINKS = [
   { label: 'Каталог', to: '/catalog' },
@@ -16,7 +17,7 @@ const NAV_LINKS = [
 
 export function Header() {
   const user = useAuthStore((s) => s.user)
-  const clearAuth = useAuthStore((s) => s.clearAuth)
+  const logout = useLogout()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
@@ -31,7 +32,7 @@ export function Header() {
 
   const handleLogout = () => {
     setMenuAnchor(null)
-    clearAuth()
+    logout.mutate(undefined, { onSuccess: () => navigate('/', { replace: true }) })
   }
 
   return (
@@ -228,6 +229,7 @@ export function Header() {
                 )}
                 <MenuItem
                   onClick={handleLogout}
+                  disabled={logout.isPending}
                   sx={{
                     borderRadius: 1.5,
                     fontWeight: 500,
@@ -246,6 +248,11 @@ export function Header() {
           )}
         </Stack>
       </Toolbar>
+      {logout.isError && (
+        <Alert severity="error" onClose={() => logout.reset()} action={<Button color="inherit" onClick={handleLogout} disabled={logout.isPending}>Повторить</Button>}>
+          Не удалось завершить сеанс. Проверьте соединение и повторите выход.
+        </Alert>
+      )}
     </AppBar>
   )
 }
