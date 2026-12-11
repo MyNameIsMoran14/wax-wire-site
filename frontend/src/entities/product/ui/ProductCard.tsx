@@ -41,6 +41,7 @@ export function ProductCard({ product }: ProductCardProps) {
       to={`/catalog/${product.id}`}
       spacing={1.5}
       sx={{
+        minWidth: 0,
         textDecoration: 'none',
         color: 'inherit',
         cursor: 'pointer',
@@ -79,8 +80,8 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         </Box>
       </Box>
-      <Stack direction="row" spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Typography variant="body2" noWrap sx={{ minWidth: 0 }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 0.5, sm: 1.5 }} sx={{ minWidth: 0, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'baseline' } }}>
+        <Typography variant="body2" noWrap sx={{ minWidth: 0, maxWidth: '100%' }}>
           {product.artist} — {product.title}
         </Typography>
         <Typography

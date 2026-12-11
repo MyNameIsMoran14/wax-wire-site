@@ -35,11 +35,11 @@ export function CatalogPage() {
 
       <Stack sx={{ px: { xs: 3, md: 8 }, py: 6 }}>
         <Reveal>
-          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline', mb: 4 }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', alignItems: { sm: 'baseline' }, gap: 2, mb: 4 }}>
             <Typography variant="h4" sx={{ fontWeight: 700 }}>
               Каталог
             </Typography>
-            <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
               <Typography variant="body2" color="text.secondary">
                 {total} товаров
               </Typography>
@@ -62,7 +62,7 @@ export function CatalogPage() {
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={{ xs: 4, md: 6 }}>
           <CatalogFilters filters={filters} genres={genres.data ?? []} onFilterChange={setFilter} onReset={reset} />
 
-          <Box sx={{ flexGrow: 1 }}>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             {products.isLoading ? (
               <Stack sx={{ alignItems: 'center', py: 10 }}>
                 <CircularProgress />
@@ -81,8 +81,8 @@ export function CatalogPage() {
                 <Box
                   sx={{
                     display: 'grid',
-                    gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' },
-                    columnGap: 3,
+                    gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
+                    columnGap: { xs: 2, sm: 3 },
                     rowGap: 5,
                     alignContent: 'start',
                   }}
