@@ -17,7 +17,7 @@ export function AuthLayout() {
   const location = useLocation()
 
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, minHeight: '100vh' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, minHeight: '100vh' }}>
       <Box
         sx={{
           position: 'relative',

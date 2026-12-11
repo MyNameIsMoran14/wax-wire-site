@@ -4,7 +4,7 @@ import { RegisterForm } from '@/features/auth/register'
 
 export function RegisterPage() {
   return (
-    <Stack sx={{ justifyContent: 'center', alignItems: 'center', p: 4, height: '100%' }}>
+    <Stack sx={{ justifyContent: 'center', alignItems: 'center', p: { xs: 3, sm: 4 }, minHeight: '100svh', height: '100%' }}>
       <Stack spacing={4} sx={{ width: '100%', maxWidth: 380 }}>
         <Stack spacing={1} sx={{ textAlign: 'center' }}>
           <Typography variant="h4" sx={{ fontWeight: 700 }}>
