@@ -103,10 +103,10 @@ function OrderCard({ order }: { order: Order }) {
         border: '1px solid',
         borderColor: 'divider',
         boxShadow: '0 2px 16px rgba(23,20,15,0.05)',
-        p: 3,
+        p: { xs: 2, sm: 3 },
       }}
     >
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
         <Stack>
           <Typography sx={{ fontWeight: 700 }}>Заказ №{order.id}</Typography>
           <Typography variant="body2" color="text.secondary">
@@ -130,8 +130,8 @@ function OrderCard({ order }: { order: Order }) {
       </Stack>
 
       <Stack
-        direction="row"
-        sx={{ justifyContent: 'space-between', alignItems: 'baseline', pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}
+        direction={{ xs: 'column', sm: 'row' }}
+        sx={{ justifyContent: 'space-between', alignItems: 'baseline', gap: 1.5, overflowWrap: 'anywhere', pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}
       >
         <Typography variant="body2" color="text.secondary">
           {order.address} · {order.phone}
