@@ -28,7 +28,7 @@ export function HomePage() {
 
       <Stack sx={{ alignItems: 'center', pt: 2, pb: 8, px: 3, overflow: 'visible' }}>
         <Fade in={mounted} timeout={900} style={delayStyle(mounted, 100)}>
-          <Box sx={{ position: 'relative', zIndex: 1, mt: '-330px', mb: '-32px' }}>
+          <Box sx={{ position: 'relative', zIndex: 1, width: { xs: 'min(100%, 440px)', md: 740 }, mt: { xs: '-140px', sm: '-190px', md: '-330px' }, mb: { xs: '-16px', md: '-32px' }, '& > svg': { width: '100%', height: 'auto' } }}>
             <VinylRecord size={740} interactive />
           </Box>
         </Fade>
@@ -38,10 +38,10 @@ export function HomePage() {
             direction="row"
             sx={{ justifyContent: 'space-between', alignItems: 'center', width: '100%', maxWidth: 1100 }}
           >
-            <Typography sx={{ fontWeight: 900, fontSize: { xs: 56, md: 96 }, color: 'primary.main', lineHeight: 1 }}>
+            <Typography sx={{ fontWeight: 900, fontSize: { xs: 44, sm: 56, md: 96 }, color: 'primary.main', lineHeight: 1 }}>
               WAX
             </Typography>
-            <Typography sx={{ fontWeight: 900, fontSize: { xs: 56, md: 96 }, color: 'primary.main', lineHeight: 1 }}>
+            <Typography sx={{ fontWeight: 900, fontSize: { xs: 44, sm: 56, md: 96 }, color: 'primary.main', lineHeight: 1 }}>
               WIRE
             </Typography>
           </Stack>
@@ -78,8 +78,7 @@ export function HomePage() {
 
       <Stack
         direction="row"
-        spacing={4}
-        sx={{ px: { xs: 3, md: 8 }, pb: 10, justifyContent: 'center', flexWrap: 'wrap' }}
+        sx={{ px: { xs: 3, md: 8 }, pb: 10, justifyContent: 'center', flexWrap: 'wrap', gap: 4 }}
       >
         {CATEGORIES.map((category, i) => (
           <Reveal key={category.label} delay={i * 120}>
