@@ -5,6 +5,8 @@ export interface User {
   email: string
   name: string
   role: UserRole
+  has_password?: boolean | null
+  google_connected?: boolean
   avatar_url?: string | null
   banner_url?: string | null
 }

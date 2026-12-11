@@ -19,6 +19,10 @@ try {
             $pdo->exec("ALTER TABLE users ADD COLUMN $column TEXT");
         }
     }
+    if (!in_array('has_password', $columns, true)) {
+        // NULL preserves uncertainty for old Google-linked accounts with a local password.
+        $pdo->exec('ALTER TABLE users ADD COLUMN has_password INTEGER CHECK (has_password IN (0, 1))');
+    }
     $pdo->exec('COMMIT');
 } catch (Throwable $error) {
     $pdo->exec('ROLLBACK');

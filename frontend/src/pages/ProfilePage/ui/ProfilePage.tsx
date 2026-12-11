@@ -57,7 +57,7 @@ export function ProfilePage() {
 
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
                 <ProfileForm key={user.id} name={user.name} email={user.email} />
-                <PasswordForm />
+                <ProfileSecurity hasPassword={user.has_password} googleConnected={user.google_connected ?? false} />
               </Box>
             </Box>
           </Reveal>
@@ -126,6 +126,35 @@ function ProfileForm({ name: initialName, email: initialEmail }: { name: string;
           Сохранить изменения
         </Button>
       </Box>
+    </Box>
+  )
+}
+
+function ProfileSecurity({ hasPassword, googleConnected }: { hasPassword: boolean | null | undefined; googleConnected: boolean }) {
+  const [showPasswordForm, setShowPasswordForm] = useState(false)
+  if (hasPassword === true || (hasPassword === undefined && !googleConnected) || showPasswordForm) {
+    return <PasswordForm />
+  }
+  return (
+    <Box component="section" aria-labelledby="profile-security-title" sx={{ ...formSx, borderStyle: 'solid', borderColor: 'divider', borderWidth: 0, borderTopWidth: { xs: 1, md: 0 }, borderLeftWidth: { xs: 0, md: 1 } }}>
+      <Typography id="profile-security-title" component="h2" sx={{ fontSize: { xs: 22, sm: 25 }, fontWeight: 600 }}>
+        {googleConnected ? 'Вход через Google' : hasPassword === false ? 'Вход без пароля' : 'Пароль сайта'}
+      </Typography>
+      <Typography color="text.secondary">
+        {googleConnected
+          ? 'Для входа используйте кнопку «Войти через Google». Паролем Google можно управлять в настройках вашего Google-аккаунта.'
+          : hasPassword === false
+            ? 'Для входа в этот аккаунт используется проверочный код на почте.'
+            : 'Если у вас есть пароль Wax & Wire, вы можете изменить его, указав текущий пароль.'}
+      </Typography>
+      {hasPassword !== false && (
+        <>
+          {googleConnected && <Typography variant="body2" color="text.secondary">Если вы раньше задавали отдельный пароль для Wax & Wire, его можно изменить здесь.</Typography>}
+          <Button variant="outlined" onClick={() => setShowPasswordForm(true)} sx={{ ...buttonSx, alignSelf: 'flex-start' }}>
+            Изменить пароль сайта
+          </Button>
+        </>
+      )}
     </Box>
   )
 }

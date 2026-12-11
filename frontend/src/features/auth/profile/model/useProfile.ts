@@ -17,8 +17,13 @@ export function useUpdateProfile() {
 }
 
 export function useUpdatePassword() {
+  const userId = useAuthStore((s) => s.user?.id)
   return useMutation({
     mutationFn: (payload: UpdatePasswordPayload) => profileApi.updatePassword(payload),
+    onSuccess: () => {
+      const current = useAuthStore.getState().user
+      if (current?.id === userId && current) useAuthStore.getState().setUser({ ...current, has_password: true })
+    },
   })
 }
 

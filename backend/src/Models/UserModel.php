@@ -21,11 +21,12 @@ class UserModel
         return Database::table('users')->where('id', $id)->first();
     }
 
-    public static function create(string $email, string $passwordHash, string $name): int
+    public static function create(string $email, string $passwordHash, string $name, bool $hasPassword = true): int
     {
         return Database::table('users')->insert([
             'email' => self::normalizeEmail($email),
             'password_hash' => $passwordHash,
+            'has_password' => (int) $hasPassword,
             'name' => $name,
             'role' => 'user',
             'created_at' => date('c'),
@@ -125,7 +126,7 @@ class UserModel
 
     public static function updatePassword(int $id, string $passwordHash): void
     {
-        Database::table('users')->where('id', $id)->update(['password_hash' => $passwordHash]);
+        Database::table('users')->where('id', $id)->update(['password_hash' => $passwordHash, 'has_password' => 1]);
     }
 
     public static function findOrCreateGoogleUser(array $claims): array
@@ -150,7 +151,7 @@ class UserModel
                 }
                 if ($user === null) {
                     $name = $claims['name'] ?? explode('@', $email, 2)[0];
-                    $id = self::create($email, password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), $name);
+                    $id = self::create($email, password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), $name, false);
                     $user = self::findById($id);
                 }
                 $pdo->prepare('INSERT INTO google_accounts (google_sub, user_id) VALUES (?, ?)')
@@ -172,11 +173,15 @@ class UserModel
     /** Убирает password_hash перед отдачей на фронт. */
     public static function toPublic(array $user): array
     {
+        $googleConnected = Database::table('google_accounts')->where('user_id', $user['id'])->count() > 0;
+        $hasPassword = isset($user['has_password']) ? (bool) $user['has_password'] : null;
         return [
             'id' => (int) $user['id'],
             'email' => $user['email'],
             'name' => $user['name'],
             'role' => $user['role'],
+            'has_password' => $hasPassword,
+            'google_connected' => $googleConnected,
             'created_at' => $user['created_at'],
             'avatar_url' => $user['avatar_url'] ?? null,
             'banner_url' => $user['banner_url'] ?? null,

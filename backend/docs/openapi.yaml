@@ -101,6 +101,11 @@ components:
         email: { type: string, format: email, example: liz@example.com }
         name: { type: string, example: Елизавета }
         role: { type: string, enum: [user, admin], example: user }
+        google_connected: { type: boolean }
+        has_password:
+          type: boolean
+          nullable: true
+          description: Пароль сайта задан. NULL у старых аккаунтов, пока наличие пароля не подтверждено входом по паролю или его сменой.
         avatar_url: { type: string, nullable: true }
         banner_url: { type: string, nullable: true }
         created_at: { type: string, format: date-time }
@@ -409,6 +414,7 @@ paths:
     patch:
       tags: [Profile]
       summary: Изменить пароль
+      description: Требуется текущий пароль сайта. Аккаунт с has_password=false возвращает 400 (password_not_set).
       security: [{ BearerAuth: [] }]
       requestBody:
         required: true

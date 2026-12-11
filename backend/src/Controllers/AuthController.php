@@ -77,10 +77,15 @@ class AuthController
         // by timing the response.
         $hashToCheck = $user['password_hash'] ?? self::DUMMY_PASSWORD_HASH;
         $passwordOk = password_verify($data['password'], $hashToCheck);
-        if ($user === null || !$passwordOk) {
+        if ($user === null || !$passwordOk || (isset($user['has_password']) && (int) $user['has_password'] === 0)) {
             Response::error('invalid_credentials', 'Неверный email или пароль', 401);
         }
 
+        if (!isset($user['has_password'])) {
+            Database::table('users')->where('id', $user['id'])->where('password_hash', $hashToCheck)
+                ->update(['has_password' => 1]);
+            $user = UserModel::findById((int) $user['id']);
+        }
         $this->respondWithSession($user, 200);
     }
 
@@ -163,6 +168,7 @@ class AuthController
                     $challenge['email'],
                     password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
                     explode('@', $challenge['email'], 2)[0],
+                    false,
                 );
                 $user = UserModel::findById($userId);
             }
@@ -326,6 +332,9 @@ class AuthController
     public function updatePassword(Request $request): void
     {
         $user = Auth::requireAuth($request);
+        if (isset($user['has_password']) && (int) $user['has_password'] === 0) {
+            Response::error('password_not_set', 'У этого аккаунта вход без пароля сайта', 400);
+        }
         $data = $request->all();
 
         $errors = Validator::validate($data, [

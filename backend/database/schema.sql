@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS users (
     role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     created_at TEXT NOT NULL,
     avatar_url TEXT,
-    banner_url TEXT
+    banner_url TEXT,
+    has_password INTEGER CHECK (has_password IN (0, 1))
 );
 
 CREATE TABLE IF NOT EXISTS refresh_tokens (
