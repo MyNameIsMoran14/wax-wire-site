@@ -1,6 +1,6 @@
 import { resolveAssetUrl } from '@/shared/config/env'
-import { KeyboardArrowDown } from '@mui/icons-material'
-import { Alert, AppBar, Avatar, Badge, Button, InputBase, Menu, MenuItem, Stack, Toolbar, Typography } from '@mui/material'
+import { FavoriteBorder, KeyboardArrowDown, ShoppingBagOutlined } from '@mui/icons-material'
+import { Alert, AppBar, Avatar, Badge, Box, Button, ButtonBase, InputBase, Menu, MenuItem, Stack, Toolbar, Typography } from '@mui/material'
 import { type FormEvent, useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useCart } from '@/entities/cart'
@@ -48,20 +48,20 @@ export function Header() {
         borderColor: 'divider',
       }}
     >
-      <Toolbar sx={{ px: { xs: 2, md: 8 }, py: 1.5, gap: 6 }}>
+      <Toolbar sx={{ px: { xs: 2, md: 8 }, py: 1.5, gap: { xs: 1.5, lg: 4 }, flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
         <Typography
           component={RouterLink}
           to="/"
           variant="h6"
-          sx={{ fontWeight: 900, textDecoration: 'none', color: 'text.primary', whiteSpace: 'nowrap' }}
+          sx={{ fontWeight: 900, fontSize: { xs: 16, sm: 20 }, flexShrink: 0, textDecoration: 'none', color: 'text.primary', whiteSpace: 'nowrap' }}
         >
           WAX & WIRE.
         </Typography>
 
-        <Stack direction="row" spacing={4} sx={{ flexGrow: 1, alignItems: 'center' }}>
+        <Stack component="nav" aria-label="Основное меню" direction="row" sx={{ order: { xs: 2, lg: 0 }, width: { xs: '100%', lg: 'auto' }, flexGrow: 1, alignItems: 'center', justifyContent: { xs: 'space-between', lg: 'flex-start' }, gap: { xs: 1, lg: 3 }, flexWrap: 'wrap' }}>
           {NAV_LINKS.map((link) =>
             'to' in link ? (
-              <Button key={link.label} component={RouterLink} to={link.to} color="inherit">
+              <Button key={link.label} component={RouterLink} to={link.to} color="inherit" sx={{ minWidth: 0, px: 0, fontSize: { xs: 12, sm: 14 }, whiteSpace: 'nowrap' }}>
                 {link.label}
               </Button>
             ) : (
@@ -69,14 +69,14 @@ export function Header() {
               // exist yet. A focusable <button> with no onClick would be a
               // dead stop for keyboard/screen-reader users — worse than an
               // honest placeholder. Swap to a real nav Button once it ships.
-              <Typography key={link.label} variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+              <Typography key={link.label} variant="body2" sx={{ color: 'text.secondary', fontWeight: 500, fontSize: { xs: 12, sm: 14 }, whiteSpace: 'nowrap' }}>
                 {link.label}
               </Typography>
             ),
           )}
         </Stack>
 
-        <Stack direction="row" spacing={3} sx={{ alignItems: 'center' }}>
+        <Stack direction="row" sx={{ ml: 'auto', gap: { xs: 1, sm: 2 }, alignItems: 'center', flexShrink: 0 }}>
           {/* Global quick-search: Enter takes you to the catalog with the
               query pre-filled. The catalog's own search field is for
               refining a list you're already looking at — this one is for
@@ -84,10 +84,11 @@ export function Header() {
           <Stack
             component="form"
             onSubmit={handleSearchSubmit}
-            sx={{ display: { xs: 'none', lg: 'block' } }}
+            sx={{ display: { xs: 'none', xl: 'block' } }}
           >
             <InputBase
               placeholder="Поиск пластинок…"
+              inputProps={{ 'aria-label': 'Поиск пластинок' }}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               sx={{
@@ -104,32 +105,37 @@ export function Header() {
           <Badge
             badgeContent={favoriteCount}
             color="primary"
-            sx={{ display: { xs: 'none', sm: 'inline-flex' }, '& .MuiBadge-badge': { right: -10, top: 2 } }}
+            sx={{ '& .MuiBadge-badge': { right: 0, top: 2 } }}
           >
-            <Button component={RouterLink} to="/favorites" color="inherit" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
-              Избранное
+            <Button component={RouterLink} to="/favorites" color="inherit" aria-label="Избранное" sx={{ minWidth: { xs: 36, sm: 64 }, px: 1 }}>
+              <FavoriteBorder sx={{ display: { xs: 'block', sm: 'none' } }} />
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Избранное</Box>
             </Button>
           </Badge>
 
           <Badge
             badgeContent={cartCount}
             color="primary"
-            sx={{ '& .MuiBadge-badge': { right: -10, top: 2 } }}
+            sx={{ '& .MuiBadge-badge': { right: 0, top: 2 } }}
           >
-            <Button component={RouterLink} to="/cart" color="inherit">
-              Корзина
+            <Button component={RouterLink} to="/cart" color="inherit" aria-label="Корзина" sx={{ minWidth: { xs: 36, sm: 64 }, px: 1 }}>
+              <ShoppingBagOutlined sx={{ display: { xs: 'block', sm: 'none' } }} />
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Корзина</Box>
             </Button>
           </Badge>
 
           {user ? (
             <>
-              <Stack
-                direction="row"
-                spacing={1}
+              <ButtonBase
+                aria-label="Меню аккаунта"
+                aria-haspopup="menu"
+                aria-expanded={menuAnchor !== null}
+                disabled={logout.isPending}
                 onClick={(e) => setMenuAnchor(e.currentTarget)}
                 sx={{
                   alignItems: 'center',
-                  cursor: 'pointer',
+                  gap: 1,
+                  '&.Mui-focusVisible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 3 },
                   borderRadius: 999,
                   pl: 0.5,
                   pr: 1.25,
@@ -154,24 +160,25 @@ export function Header() {
                 >
                   {user.name.trim().charAt(0).toUpperCase()}
                 </Avatar>
-                <Typography variant="body2" sx={{ display: { xs: 'none', sm: 'block' }, fontWeight: 500 }}>
+                <Typography variant="body2" sx={{ display: { xs: 'none', xl: 'block' }, fontWeight: 500, maxWidth: 120 }} noWrap>
                   {user.name}
                 </Typography>
                 <KeyboardArrowDown
                   fontSize="small"
                   sx={{
+                    display: { xs: 'none', sm: 'block' },
                     color: 'text.secondary',
                     transition: 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
                     transform: menuAnchor ? 'rotate(180deg)' : 'rotate(0deg)',
                   }}
                 />
-              </Stack>
+              </ButtonBase>
               <Menu
                 anchorEl={menuAnchor}
                 open={menuAnchor !== null}
                 onClose={() => setMenuAnchor(null)}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                 slotProps={{
                   paper: {
                     sx: {
@@ -242,7 +249,7 @@ export function Header() {
               </Menu>
             </>
           ) : (
-            <Button component={RouterLink} to="/login" variant="outlined" sx={{ borderRadius: 999 }}>
+            <Button component={RouterLink} to="/login" variant="outlined" sx={{ borderRadius: 999, minWidth: { xs: 56, sm: 64 }, px: { xs: 1.5, sm: 2 }, fontSize: { xs: 12, sm: 14 } }}>
               Войти
             </Button>
           )}
