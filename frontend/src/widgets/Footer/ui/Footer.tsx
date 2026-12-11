@@ -51,7 +51,7 @@ export function Footer() {
           </Typography>
         </Stack>
 
-        <Stack direction="row" spacing={{ xs: 4, sm: 8 }} sx={{ flexWrap: 'wrap', rowGap: 4, justifySelf: { md: 'center' } }}>
+        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: { xs: 3, sm: 8 }, rowGap: 4, justifySelf: { md: 'center' } }}>
           {LINK_COLUMNS.map((column) => (
             <Stack key={column.title} spacing={1.5}>
               <Typography variant="body2" sx={{ opacity: 0.6, fontWeight: 600 }}>
