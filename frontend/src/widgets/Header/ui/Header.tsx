@@ -10,7 +10,7 @@ import { useLogout } from '@/features/auth/logout'
 
 const NAV_LINKS = [
   { label: 'Каталог', to: '/catalog' },
-  { label: 'Новинки', to: '/catalog' },
+  { label: 'Новинки', to: '/new' },
   { label: 'FAQ' },
   { label: 'Как заказать' },
 ] as const

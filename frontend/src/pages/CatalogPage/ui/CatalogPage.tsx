@@ -1,4 +1,5 @@
 import { Alert, Box, Button, CircularProgress, MenuItem, Select, type SelectChangeEvent, Stack, Typography } from '@mui/material'
+import { Link as RouterLink } from 'react-router-dom'
 import { ProductCard, useGenres, useProducts } from '@/entities/product'
 import type { ProductsFilters, SortOption } from '@/entities/product'
 import { Reveal } from '@/shared/ui/Reveal'
@@ -13,7 +14,7 @@ const SORT_LABELS: Record<SortOption, string> = {
   price_desc: 'Сначала дорогие',
 }
 
-export function CatalogPage() {
+export function CatalogPage({ newOnly = false }: { newOnly?: boolean }) {
   const { filters, setFilter, reset } = useCatalogFilters()
   const genres = useGenres()
 
@@ -24,6 +25,7 @@ export function CatalogPage() {
     price_min: filters.priceMin || undefined,
     price_max: filters.priceMax || undefined,
     sort: filters.sort,
+    new: newOnly ? 1 : undefined,
   }
   const products = useProducts(productsFilters)
   const items = products.data?.pages.flatMap((page) => page.items) ?? []
@@ -36,15 +38,17 @@ export function CatalogPage() {
       <Stack sx={{ px: { xs: 3, md: 8 }, py: 6 }}>
         <Reveal>
           <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', alignItems: { sm: 'baseline' }, gap: 2, mb: 4 }}>
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>
-              Каталог
-            </Typography>
+            <Stack spacing={1}>
+              <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>{newOnly ? 'Новинки' : 'Каталог'}</Typography>
+              {newOnly && <Typography color="text.secondary">Товары, добавленные за последние 30 дней</Typography>}
+            </Stack>
             <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
               <Typography variant="body2" color="text.secondary">
                 {total} товаров
               </Typography>
               <Select
                 size="small"
+                inputProps={{ 'aria-label': 'Сортировка товаров' }}
                 value={filters.sort}
                 onChange={(e: SelectChangeEvent) => setFilter('sort', e.target.value as SortOption)}
                 sx={{ minWidth: 180 }}
@@ -71,10 +75,11 @@ export function CatalogPage() {
               <Alert severity="error">Не удалось загрузить каталог</Alert>
             ) : items.length === 0 ? (
               <Stack sx={{ alignItems: 'center', py: 10 }}>
-                <Typography sx={{ fontWeight: 600 }}>Ничего не найдено</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{newOnly ? 'Новинки не найдены' : 'Ничего не найдено'}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                   Попробуйте изменить фильтры или сбросить их.
                 </Typography>
+                {newOnly && <Button component={RouterLink} to="/catalog" variant="outlined" sx={{ mt: 3, borderRadius: 999, px: 3 }}>Весь каталог</Button>}
               </Stack>
             ) : (
               <>

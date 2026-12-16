@@ -48,6 +48,10 @@ class ProductController
             $filters['sort'] = (string) $sort;
         }
 
+        if ($request->query('new') === '1') {
+            $filters['new'] = true;
+        }
+
         $page = $request->query('page');
         if (is_numeric($page)) {
             $filters['page'] = (int) $page;

@@ -20,6 +20,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/catalog', element: <CatalogPage /> },
+      { path: '/new', element: <CatalogPage newOnly /> },
       { path: '/catalog/:id', element: <ProductDetailPage /> },
       {
         element: <AuthLayout />,

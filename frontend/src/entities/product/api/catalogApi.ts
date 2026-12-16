@@ -10,6 +10,7 @@ export interface ProductsFilters {
   price_max?: string
   genre?: number
   sort?: SortOption
+  new?: 1
 }
 
 export interface ProductsPage {

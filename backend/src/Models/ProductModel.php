@@ -17,7 +17,7 @@ class ProductModel
     // for sorting/range on the TEXT price column — none of which
     // QueryBuilder's equality-only `where()` can express.
     /**
-     * @param array{genre?: int, type?: string, price_min?: string, price_max?: string, q?: string, sort?: string, page?: int} $filters
+     * @param array{genre?: int, type?: string, price_min?: string, price_max?: string, q?: string, sort?: string, page?: int, new?: bool} $filters
      * @return array{items: list<array>, page: int, total: int}
      */
     public static function search(array $filters): array
@@ -52,6 +52,13 @@ class ProductModel
             $needle = '%' . self::escapeLike($filters['q']) . '%';
             $bindings[] = $needle;
             $bindings[] = $needle;
+        }
+
+        if (($filters['new'] ?? false) === true) {
+            $now = time();
+            $where[] = 'julianday(p.created_at) BETWEEN julianday(?) AND julianday(?)';
+            $bindings[] = gmdate('c', $now - 30 * 86400);
+            $bindings[] = gmdate('c', $now);
         }
 
         $whereSql = $where === [] ? '' : ' WHERE ' . implode(' AND ', $where);

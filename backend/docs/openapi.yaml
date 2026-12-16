@@ -455,6 +455,7 @@ paths:
         - { name: price_max, in: query, schema: { type: string } }
         - { name: q, in: query, schema: { type: string }, description: Поиск по названию/исполнителю }
         - { name: sort, in: query, schema: { type: string, enum: [price_asc, price_desc, new] } }
+        - { name: new, in: query, description: Только товары за последние 30 дней (по created_at), schema: { type: integer, enum: [1] } }
         - { name: page, in: query, schema: { type: integer, default: 1 } }
       responses:
         '200':
