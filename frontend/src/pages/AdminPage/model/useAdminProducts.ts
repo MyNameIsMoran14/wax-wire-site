@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { adminApi } from './adminApi'
+import { useInvalidateCatalog } from './useInvalidateCatalog'
 import type { ProductFormValues } from './types'
 
 const PRODUCTS_KEY = ['admin', 'products']
@@ -13,33 +14,33 @@ export function useAdminProducts() {
 }
 
 export function useCreateProduct() {
-  const queryClient = useQueryClient()
+  const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
     mutationFn: (values: ProductFormValues) => adminApi.createProduct(values),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY }),
+    onSuccess: invalidateCatalog,
   })
 }
 
 export function useUpdateProduct() {
-  const queryClient = useQueryClient()
+  const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
     mutationFn: ({ id, values }: { id: number; values: ProductFormValues }) => adminApi.updateProduct(id, values),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY }),
+    onSuccess: invalidateCatalog,
   })
 }
 
 export function useDeleteProduct() {
-  const queryClient = useQueryClient()
+  const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
     mutationFn: (id: number) => adminApi.deleteProduct(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY }),
+    onSuccess: invalidateCatalog,
   })
 }
 
 export function useUploadProductImage() {
-  const queryClient = useQueryClient()
+  const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
     mutationFn: ({ id, file }: { id: number; file: File }) => adminApi.uploadProductImage(id, file),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTS_KEY }),
+    onSuccess: invalidateCatalog,
   })
 }
