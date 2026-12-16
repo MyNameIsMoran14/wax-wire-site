@@ -1,16 +1,10 @@
-import { Box, Button, Fade, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, CircularProgress, Fade, Stack, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
+import { ProductCard, useProducts } from '@/entities/product'
 import { useAppReadyStore } from '@/shared/lib/appReadyStore'
-import { Reveal } from '@/shared/ui/Reveal'
 import { VinylRecord } from '@/shared/ui/VinylRecord'
 import { Footer } from '@/widgets/Footer'
 import { Header } from '@/widgets/Header'
-
-const CATEGORIES = [
-  { label: '/ эксклюзивные издания' },
-  { label: '/ лимитированные альбомы' },
-  { label: '/ лучшие исполнители всех времён' },
-]
 
 // Staggered entrance: each hero element gets a growing delay so the page
 // reveals top-to-bottom instead of popping in all at once. Gated on
@@ -21,6 +15,8 @@ function delayStyle(mounted: boolean, ms: number) {
 
 export function HomePage() {
   const mounted = useAppReadyStore((s) => s.ready)
+  const products = useProducts({ sort: 'new' })
+  const items = products.data?.pages.flatMap((page) => page.items).slice(0, 8) ?? []
 
   return (
     <Stack sx={{ minHeight: '100vh' }}>
@@ -76,21 +72,25 @@ export function HomePage() {
         </Fade>
       </Stack>
 
-      <Stack
-        direction="row"
-        sx={{ px: { xs: 3, md: 8 }, pb: 10, justifyContent: 'center', flexWrap: 'wrap', gap: 4 }}
-      >
-        {CATEGORIES.map((category, i) => (
-          <Reveal key={category.label} delay={i * 120}>
-            <Stack spacing={1.5} sx={{ width: 260 }}>
-              <Box sx={{ width: '100%', aspectRatio: '4 / 3', bgcolor: 'divider', borderRadius: 0.5 }} />
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {category.label}
-              </Typography>
-            </Stack>
-          </Reveal>
-        ))}
-      </Stack>
+      <Box component="section" aria-labelledby="home-catalog-title" sx={{ px: { xs: 3, md: 8 }, pb: 10 }}>
+        <Box sx={{ maxWidth: 1280, mx: 'auto' }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 2, mb: 4 }}>
+            <Typography id="home-catalog-title" component="h2" variant="h4" sx={{ fontWeight: 700 }}>Каталог</Typography>
+            <Button component={RouterLink} to="/catalog" variant="outlined" sx={{ borderRadius: 999, px: 3, alignSelf: { xs: 'flex-start', sm: 'auto' } }}>Весь каталог</Button>
+          </Stack>
+          {products.isPending ? (
+            <Stack sx={{ alignItems: 'center', py: 6 }}><CircularProgress aria-label="Загрузка каталога" /></Stack>
+          ) : products.isError ? (
+            <Alert severity="error" action={<Button color="inherit" onClick={() => products.refetch()}>Повторить</Button>}>Не удалось загрузить каталог</Alert>
+          ) : items.length === 0 ? (
+            <Typography color="text.secondary" sx={{ py: 4 }}>В каталоге пока нет товаров</Typography>
+          ) : (
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 2, sm: 3 }, rowGap: 4 }}>
+              {items.map((product) => <ProductCard key={product.id} product={product} />)}
+            </Box>
+          )}
+        </Box>
+      </Box>
 
       <Footer />
     </Stack>
