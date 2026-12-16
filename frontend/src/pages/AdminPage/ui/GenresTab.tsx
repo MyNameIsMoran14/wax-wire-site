@@ -33,9 +33,6 @@ export function GenresTab() {
     return counts
   }, [products.data])
 
-  // First cover found for each genre, used as the tile's artwork — most
-  // genres won't have one yet (covers are uploaded per-product separately),
-  // so the tile falls back to a plain text face when there's nothing to show.
   const coverByGenre = useMemo(() => {
     const covers = new Map<number, string>()
     for (const product of products.data ?? []) {
@@ -62,11 +59,6 @@ export function GenresTab() {
     })
   }
 
-  // Animates the panel's height instead of letting it snap to its new size —
-  // without this, picking a genre with a different album count instantly
-  // resizes the page and the footer jumps, which (on a page that just got
-  // shorter than the current scroll position) can flash bare browser
-  // background below it for a frame.
   const contentRef = useRef<HTMLDivElement>(null)
   const [panelHeight, setPanelHeight] = useState(0)
   useLayoutEffect(() => {
@@ -209,9 +201,6 @@ function GenreTile({ genre, count, coverUrl, selected, editing, onSelect, onStar
     onStopEdit()
   }
 
-  // FlipCard drives its flip off raw pointerdown/pointerup on the root, not
-  // click — stopping propagation only on click (as a plain tile would) isn't
-  // enough to keep these controls from also triggering a flip underneath them.
   const stopPointer = (e: ReactPointerEvent) => e.stopPropagation()
 
   const iconSx = hasCover

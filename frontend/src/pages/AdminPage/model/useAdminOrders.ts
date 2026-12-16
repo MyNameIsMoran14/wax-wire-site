@@ -13,8 +13,6 @@ export function useUpdateOrderStatus() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, status }: { id: number; status: OrderStatus }) => adminApi.updateOrderStatus(id, status),
-    // Keyed queries differ per status filter, so invalidate the whole
-    // ['admin', 'orders', ...] family rather than one specific key.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] }),
   })
 }

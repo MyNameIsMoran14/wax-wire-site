@@ -2,9 +2,6 @@
 
 declare(strict_types=1);
 
-// No PHPUnit, no Composer — this project has zero dependencies by design,
-// so the test runner is the same style as the app itself: one autoloader,
-// plain functions, plain assertions.
 
 spl_autoload_register(static function (string $class): void {
     $prefix = 'App\\';
@@ -18,8 +15,6 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-// Each run gets its own throwaway sqlite file built from schema.sql, so
-// tests never touch the real database and never see another run's leftovers.
 $testDbPath = sys_get_temp_dir() . '/wax_wire_test_' . bin2hex(random_bytes(8)) . '.sqlite';
 putenv('DB_PATH=' . $testDbPath);
 
@@ -62,8 +57,6 @@ function assertTrue(bool $condition, string $message = 'expected true'): void
     }
 }
 
-// Minimal fixture helpers — each test creates its own rows so tests never
-// depend on execution order or leak state into one another.
 function makeUser(string $email): int
 {
     return (int) App\Core\Database::table('users')->insert([

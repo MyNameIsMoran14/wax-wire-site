@@ -4,7 +4,7 @@ import type { ProductType, SortOption } from '@/entities/product'
 export interface CatalogFiltersState {
   q: string
   type: ProductType | 'all'
-  genre: string // '' = all, else a genre id
+  genre: string
   priceMin: string
   priceMax: string
   sort: SortOption
@@ -33,9 +33,6 @@ const isProductType = (value: string): value is ProductType =>
 const isSortOption = (value: string): value is SortOption =>
   value === 'new' || value === 'price_asc' || value === 'price_desc'
 
-// Filters live in the URL (not local state) so the field names mirror the
-// real /products query params (type, q, price_min, price_max, genre, sort)
-// and a filtered catalog view stays shareable/bookmarkable and survives reloads.
 export function useCatalogFilters() {
   const [searchParams, setSearchParams] = useSearchParams()
 

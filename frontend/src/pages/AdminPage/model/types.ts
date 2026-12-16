@@ -35,7 +35,7 @@ export interface AdminProduct {
 export interface ProductFormValues {
   title: string
   artist: string
-  genreId: string // '' = no genre (equipment)
+  genreId: string
   type: ProductType
   price: string
   stock: string

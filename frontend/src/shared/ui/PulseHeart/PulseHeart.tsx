@@ -43,10 +43,6 @@ interface RollState {
   up: boolean
 }
 
-// Ported from reactbits.dev/micro/pulse-heart — a heart toggle with a
-// squash-and-stretch "pulse" on click plus a rolling-digit counter. Logic is
-// untouched from the source; only typed for TS and re-pointed at our own
-// brand colors (see PulseHeart.css) by default.
 export function PulseHeart({
   liked: likedProp,
   defaultLiked = false,

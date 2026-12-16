@@ -6,8 +6,6 @@ interface UseInViewOptions {
   once?: boolean
 }
 
-// Reports whether the element is on screen, via IntersectionObserver.
-// Used to drive scroll-triggered reveal animations (see shared/ui/Reveal).
 export function useInView<T extends HTMLElement>({
   threshold = 0.15,
   rootMargin = '0px 0px -80px 0px',

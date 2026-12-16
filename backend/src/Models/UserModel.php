@@ -8,9 +8,6 @@ use App\Core\Database;
 
 class UserModel
 {
-    // Emails are matched case-insensitively (User@x.com === user@x.com), so
-    // every read/write normalizes to lowercase first — otherwise the same
-    // person could end up with two accounts differing only by case.
     public static function findByEmail(string $email): ?array
     {
         return Database::table('users')->where('email', self::normalizeEmail($email))->first();
@@ -46,7 +43,6 @@ class UserModel
         $pdo = Database::connection();
         $pdo->exec('BEGIN IMMEDIATE');
         try {
-            // Recheck inside the write lock in case another admin revoked access.
             if ((self::findById($actorId)['role'] ?? null) !== 'admin') {
                 throw new \DomainException('forbidden', 403);
             }
@@ -101,7 +97,6 @@ class UserModel
         ]);
     }
 
-    /** Returns the replaced URL after a serialized update, for safe file cleanup. */
     public static function replaceProfileImage(int $id, string $kind, ?string $url): ?string
     {
         if (!in_array($kind, ['avatar', 'banner'], true)) {
@@ -142,8 +137,6 @@ class UserModel
             } else {
                 $email = self::normalizeEmail($claims['email']);
                 $user = self::findByEmail($email);
-                // Google is authoritative for Gmail and managed Workspace addresses.
-                // Other existing accounts need an explicit authenticated linking flow.
                 $googleOwnsEmail = str_ends_with($email, '@gmail.com')
                     || str_ends_with($email, '@googlemail.com') || !empty($claims['hd']);
                 if ($user !== null && !$googleOwnsEmail) {

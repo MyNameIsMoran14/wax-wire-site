@@ -8,9 +8,6 @@ interface SplashScreenProps {
 export const SPLASH_EXIT_MS = 700
 const EXIT_MS = SPLASH_EXIT_MS
 
-// Full-screen spinning record shown while the app bootstraps (auth check etc).
-// On exit the record grows and fades out together, then the page underneath
-// is revealed — the caller decides when `in` flips to false.
 export function SplashScreen({ in: visible }: SplashScreenProps) {
   return (
     <Fade in={visible} unmountOnExit timeout={{ enter: 400, exit: EXIT_MS }}>

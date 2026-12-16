@@ -8,11 +8,6 @@ const fadeIn = keyframes`
   to { opacity: 1; }
 `
 
-// Shared shell for /login and /register: the WebGL background panel is
-// mounted once here and stays alive across navigation between the two —
-// nesting them under one layout route (instead of each page owning its
-// own copy) avoids destroying/recreating the canvas on every redirect,
-// which was causing a visible jump/reset.
 export function AuthLayout() {
   const location = useLocation()
 

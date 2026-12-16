@@ -1,5 +1,3 @@
-/* Ported from reactbits.dev/micro/flip-card — colors swapped for our brand
-   via CSS custom properties (set inline per-instance), logic untouched. */
 .flip-card {
   --fc-w: 300px;
   --fc-h: 400px;

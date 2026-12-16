@@ -74,8 +74,6 @@ class GoogleOAuth
             'code' => $code,
             'code_verifier' => $login['verifier'],
         ]);
-        // This ID token comes directly from Google's token endpoint over verified TLS.
-        // It is never accepted from the browser or another untrusted caller.
         $parts = explode('.', $tokens['id_token'] ?? '');
         if (count($parts) !== 3) {
             throw new RuntimeException('google_invalid_response');

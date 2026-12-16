@@ -39,10 +39,6 @@ export function ProductsTab({ onEditProduct }: ProductsTabProps) {
     deleteProduct.mutate(pendingDelete.id, { onSuccess: () => setPendingDelete(null) })
   }
 
-  // The whole catalog is already in memory (one request) — "infinite scroll"
-  // here is purely how many of it get rendered. Fires repeatedly as the
-  // sentinel scrolls in/out (once: false), revealing another chunk each pass
-  // near the bottom until everything fetched is shown.
   const CHUNK_SIZE = 8
   const [visibleCount, setVisibleCount] = useState(CHUNK_SIZE)
   const allItems = products.data ?? []

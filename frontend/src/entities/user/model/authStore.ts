@@ -19,8 +19,6 @@ export const useAuthStore = create<AuthState>((set) => ({
     tokenStorage.set(accessToken)
     set({ user, status: 'authenticated' })
   },
-  // No new token involved — just the profile fields changing underneath an
-  // already-authenticated session (name/email edit).
   setUser: (user) => set({ user }),
   clearAuth: () => {
     tokenStorage.set(null)

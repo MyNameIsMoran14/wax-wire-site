@@ -1,5 +1,3 @@
-/* Ported from reactbits.dev/micro/pulse-heart — colors swapped for our brand
-   via CSS custom properties (set inline per-instance), logic untouched. */
 .pulse-heart {
   --ph-size: 40px;
   --ph-corner: 32px;

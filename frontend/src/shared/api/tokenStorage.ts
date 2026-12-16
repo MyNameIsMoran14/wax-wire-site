@@ -1,6 +1,3 @@
-// In-memory access token storage. Lives in `shared` (no upward FSD deps) so
-// entities/user can push tokens into it and app/providers can react to
-// unauthorized events without shared/api depending on entities/user.
 
 let accessToken: string | null = null
 let unauthorizedHandler: (() => void) | null = null

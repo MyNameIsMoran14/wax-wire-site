@@ -28,8 +28,6 @@ export function AdminPage() {
   const genres = useAdminGenres()
   const [orderStatusFilter, setOrderStatusFilter] = useState<OrderStatus | ''>('')
 
-  // Product create/edit dialog lives here, not in ProductsTab — it's opened
-  // both from the header button below and from clicking a row in the table.
   const createProduct = useCreateProduct()
   const updateProduct = useUpdateProduct()
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -60,7 +58,6 @@ export function AdminPage() {
     }
   }
 
-  // New-genre form — same reasoning, sits in the header row next to the tabs.
   const createGenre = useCreateGenre()
   const [newGenreName, setNewGenreName] = useState('')
   const genreError =

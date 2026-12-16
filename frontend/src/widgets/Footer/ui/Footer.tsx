@@ -13,19 +13,7 @@ const LINK_TARGETS: Record<string, string> = {
 
 export function Footer() {
   return (
-    // mt: 'auto' is what pins this to the bottom of the viewport on
-    // short pages — every page's root is a column flexbox at least
-    // 100vh tall, so this eats whatever space is left above it instead
-    // of floating right under the content with a gap of raw background
-    // beneath it.
     <Box component="footer" sx={{ mt: 'auto', bgcolor: '#17140F', color: '#F7F3EC', px: { xs: 3, md: 8 }, pt: 8, pb: 4 }}>
-      {/* Brand and columns share one grid row instead of columns being
-          position:absolute — both stay in normal flow, so the row's height
-          is always the taller of the two automatically (no more manual
-          top/margin pixel values that break when a column gains a link or
-          text wraps). The empty 3rd track mirrors track 1 so track 2 (the
-          columns) lands in the grid's true center — independent of the
-          brand's own width, same axis as the hero CTA button above. */}
       <Box
         sx={{
           display: 'grid',

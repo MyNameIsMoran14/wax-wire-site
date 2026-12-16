@@ -30,7 +30,7 @@ const TYPE_OPTIONS: { value: ProductFormValues['type']; label: string }[] = [
 
 interface ProductFormDialogProps {
   open: boolean
-  product: AdminProduct | null // null = create mode
+  product: AdminProduct | null
   genres: Genre[]
   submitting: boolean
   error: string | null
@@ -49,7 +49,6 @@ export function ProductFormDialog({ open, product, genres, submitting, error, on
       setCoverUrl(product?.cover_url ?? null)
       uploadImage.reset()
     }
-    // Re-seed the form only when the dialog opens or the target product changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, product])
 

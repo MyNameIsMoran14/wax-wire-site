@@ -95,12 +95,6 @@ function OrderRow({ order }: { order: AdminOrder }) {
   const updateStatus = useUpdateOrderStatus()
   const itemsSummary = order.items.map((item) => `${item.title_snapshot} ×${item.quantity}`).join(', ')
 
-  // The Select is controlled by the query cache value, which only updates
-  // after the PATCH round-trips and the list refetches — without this, every
-  // status change visually snaps back to the old value for a moment (looks
-  // like the click didn't register) before jumping to the new one.
-  // `pendingStatus` shows the picked value immediately and clears itself
-  // once the real order.status catches up, or on error (revert).
   const [pendingStatus, setPendingStatus] = useState<OrderStatus | null>(null)
   const displayStatus = pendingStatus ?? order.status
 

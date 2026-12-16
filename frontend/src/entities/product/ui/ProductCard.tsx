@@ -18,10 +18,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const toggleFavorite = useToggleFavorite()
   const liked = favorites.data?.some((p) => p.id === product.id) ?? false
 
-  // PulseHeart flips its own visual state optimistically mid-animation,
-  // independent of the `liked` prop — if the toggle request fails, the
-  // prop never changes (nothing to re-sync from), so the heart is left
-  // showing the wrong state. Remounting it forces it back to the real value.
   const [errorResetKey, setErrorResetKey] = useState(0)
 
   const handleToggleFavorite = () => {

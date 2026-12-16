@@ -1,9 +1,5 @@
 import { useRef } from 'react'
 
-// Synthesizes a DJ-scratch-style noise texture with the Web Audio API — no
-// audio asset needed. A looping noise buffer runs through a bandpass filter;
-// gain/frequency/playbackRate are driven live by how fast the record is
-// being spun by hand, so it sounds louder & harsher the faster you drag.
 export function useScratchSound() {
   const ctxRef = useRef<AudioContext | null>(null)
   const bufferRef = useRef<AudioBuffer | null>(null)
@@ -48,7 +44,6 @@ export function useScratchSound() {
     gainRef.current = gain
   }
 
-  // speed: angular velocity of the drag, in degrees/second (absolute value)
   const update = (speed: number) => {
     const ctx = ctxRef.current
     const gain = gainRef.current
@@ -75,10 +70,6 @@ export function useScratchSound() {
     }, 200)
   }
 
-  // Call on unmount. Without this the AudioContext (and its source node)
-  // outlives the component — browsers cap how many contexts can exist at
-  // once, so repeated SPA navigation to/from the page would eventually stop
-  // producing sound at all.
   const dispose = () => {
     sourceRef.current?.stop()
     sourceRef.current?.disconnect()

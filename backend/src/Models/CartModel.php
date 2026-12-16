@@ -8,10 +8,9 @@ use App\Core\Database;
 
 class CartModel
 {
-    // Raw SQL for the join (QueryBuilder has no JOIN support), reusing
-    // ProductModel::rowToPublic() for the embedded product so the shape
-    // matches the catalog exactly.
-    /** @return array{items: list<array{product: array, quantity: int}>, total: string} */
+    /**
+ * @return array{items:
+ */
     public static function forUser(int $userId): array
     {
         $stmt = Database::connection()->prepare(
@@ -41,8 +40,6 @@ class CartModel
         return Database::table('cart_items')->where('user_id', $userId)->where('product_id', $productId)->first();
     }
 
-    // POST /cart/items adds to whatever quantity is already there (the usual
-    // "add to cart" behavior) — PATCH is the explicit "set to this amount" path.
     public static function addQuantity(int $userId, int $productId, int $quantity): void
     {
         $existing = self::findItem($userId, $productId);

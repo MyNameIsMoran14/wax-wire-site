@@ -11,14 +11,6 @@ class OrderModel
 {
     public const VALID_STATUSES = ['new', 'processing', 'shipped', 'completed', 'cancelled'];
 
-    /**
-     * Builds an order from the user's current cart inside one transaction:
-     * stock is decremented with the same atomic-claim pattern as refresh-token
-     * rotation (conditional UPDATE + rowCount check, not read-then-write) so
-     * two concurrent checkouts — or a checkout racing an admin stock edit —
-     * can't both succeed into negative stock. Any failure rolls the whole
-     * thing back, so a partially-charged order can never exist.
-     */
     public static function createFromCart(int $userId, string $address, string $phone, ?string $comment): array
     {
         $pdo = Database::connection();
@@ -102,7 +94,9 @@ class OrderModel
         return $order === false ? null : self::toPublic($order);
     }
 
-    /** @return list<array> All orders across all users, newest first — optionally scoped to one status. */
+    /**
+ * @return list<array>
+ */
     public static function allForAdmin(?string $status = null): array
     {
         $sql = 'SELECT o.*, u.name AS user_name, u.email AS user_email FROM orders o JOIN users u ON u.id = o.user_id';
@@ -128,14 +122,6 @@ class OrderModel
         return $order === false ? null : self::toAdminPublic($order);
     }
 
-    /**
-     * Cancelling an order doesn't just relabel it — the stock it claimed at
-     * checkout has to come back, or every cancelled order permanently
-     * removes its items from sellable inventory. Symmetric the other way
-     * too: un-cancelling re-claims stock atomically (same conditional
-     * UPDATE pattern as checkout) and can fail with insufficient_stock if
-     * it's been sold elsewhere in the meantime.
-     */
     public static function updateStatus(int $orderId, string $status): bool
     {
         $order = self::rawById($orderId);
@@ -177,8 +163,6 @@ class OrderModel
         return $row === false ? null : $row;
     }
 
-    // product_id can be NULL (ON DELETE SET NULL if the product was removed
-    // from the catalog since) — nothing to restore/reclaim for those rows.
     private static function restoreStockForItems(int $orderId): void
     {
         $pdo = Database::connection();

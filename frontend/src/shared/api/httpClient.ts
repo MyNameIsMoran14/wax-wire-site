@@ -70,7 +70,6 @@ client.interceptors.response.use(
   },
 )
 
-// Wait for an ongoing refresh before clearing its newly rotated cookie.
 export function logoutSession(): Promise<void> {
   if (!logoutPromise) {
     logoutPromise = (async () => {
@@ -94,15 +93,8 @@ export const httpClient = {
   post: <T>(path: string, body?: unknown) => client.post<T>(path, body).then((res) => res.data),
   patch: <T>(path: string, body?: unknown) => client.patch<T>(path, body).then((res) => res.data),
   delete: <T>(path: string) => client.delete<T>(path).then((res) => res.data),
-  // Content-Type must come from the browser (it includes the multipart
-  // boundary) — the instance's default 'application/json' header would
-  // otherwise win and the server couldn't parse the body.
   postForm: <T>(path: string, formData: FormData) =>
     client.post<T>(path, formData, { headers: { 'Content-Type': undefined } }).then((res) => res.data),
 }
 
-// Exported so the app bootstrap (AuthProvider) can check for a session
-// *before* calling /me — avoids a guaranteed 401 on every reload for a
-// guest visitor, and for a logged-in one goes straight refresh -> me
-// with no failed request in between.
 export { refreshAccessToken }

@@ -11,9 +11,7 @@ interface ConfirmDialogProps {
   onClose: () => void
 }
 
-// Styled stand-in for window.confirm() — the native dialog can't be themed
 // and shows the raw origin ("Подтвердите действие на 127.0.0.1:5173"), which
-// looks broken next to the rest of the site.
 export function ConfirmDialog({
   open,
   title,

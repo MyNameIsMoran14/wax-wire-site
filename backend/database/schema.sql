@@ -95,10 +95,6 @@ CREATE TABLE IF NOT EXISTS orders (
 
 CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
 
--- product_id is nullable with ON DELETE SET NULL on purpose — an order is a
--- historical record and must survive the referenced product being deleted
--- from the catalog later. title_snapshot/price_snapshot are what the order
--- actually displays; product_id is only kept for an optional "view product" link.
 CREATE TABLE IF NOT EXISTS order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,

@@ -15,7 +15,6 @@ class ProductController
 {
     private const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-    /** Client-supplied MIME/extension is never trusted — only what mime_content_type() detects from the bytes. */
     private const ALLOWED_IMAGE_MIME = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
@@ -66,8 +65,6 @@ class ProductController
         Response::json(ProductModel::toDetailedPublic(ProductModel::findById($id)), 201);
     }
 
-    // Partial update: only fields present in the request body are touched —
-    // omitting a field leaves it as-is, sending it as null clears it (where nullable).
     public function update(Request $request, string $id): void
     {
         Auth::requireRole($request, 'admin');
@@ -163,9 +160,6 @@ class ProductController
         }
 
         $extension = self::ALLOWED_IMAGE_MIME[$detectedMime];
-        // Filename is derived (product id + random suffix), never taken from
-        // the client — the original name is attacker-controlled and could
-        // contain path-traversal segments.
         $filename = $productId . '-' . bin2hex(random_bytes(8)) . '.' . $extension;
         $targetDir = __DIR__ . '/../../../public/uploads/covers';
         if (!is_dir($targetDir)) {
@@ -176,9 +170,6 @@ class ProductController
             Response::error('internal_error', 'Не удалось сохранить файл', 500);
         }
 
-        // Old cover is only deleted after the new one is safely on disk —
-        // if move_uploaded_file() above had failed, the product still keeps
-        // its previous (working) image instead of ending up with none.
         self::deleteCoverFile($product['cover_url']);
         ProductModel::setCoverUrl($productId, '/uploads/covers/' . $filename);
 
@@ -190,9 +181,6 @@ class ProductController
         return $value === null || $value === '' ? null : (int) $value;
     }
 
-    // Covers are never shared between products (filenames are random), so
-    // it's always safe to remove the old file once it's no longer referenced —
-    // without this, every replace/delete left the bytes on disk forever.
     private static function deleteCoverFile(?string $coverUrl): void
     {
         if ($coverUrl === null) {

@@ -73,10 +73,6 @@ export function Header() {
         </Stack>
 
         <Stack direction="row" sx={{ ml: 'auto', gap: { xs: 1, sm: 2 }, alignItems: 'center', flexShrink: 0 }}>
-          {/* Global quick-search: Enter takes you to the catalog with the
-              query pre-filled. The catalog's own search field is for
-              refining a list you're already looking at — this one is for
-              jumping there from anywhere (home, product page, etc). */}
           <Stack
             component="form"
             onSubmit={handleSearchSubmit}

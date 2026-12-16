@@ -9,16 +9,6 @@ import { SplashScreen } from '@/shared/ui/SplashScreen'
 
 const MIN_SPLASH_MS = 900
 
-// On mount, tries to restore a session from the httpOnly refresh cookie
-// (access tokens only ever live in memory, so a reload always starts here).
-// Checks the session via /auth/refresh FIRST, not /auth/me — a guest visitor
-// has no refresh cookie either way, but this way they never see a guaranteed
-// 401 on /me; a logged-in visitor goes straight refresh(200) -> me(200).
-// A spinning-record splash covers this check and stays up for a minimum
-// duration so it doesn't just flicker when the check resolves instantly.
-// `appReadyStore` flips the moment the splash starts exiting, so the page's
-// own fade-in runs concurrently with the splash's fade-out — one smooth
-// cross-dissolve, no dead gap in between.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const status = useAuthStore((s) => s.status)
   const setChecking = useAuthStore((s) => s.setChecking)
@@ -61,7 +51,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-    // Runs once on mount to bootstrap the session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -75,9 +64,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <>
       <SplashScreen in={!splashDone} />
-      {/* Belt-and-suspenders: the splash's opaque overlay should already
-          cover this, but hiding it outright rules out any flash of the
-          header/content on the very first paint before the overlay settles. */}
       <Box sx={{ visibility: splashDone ? 'visible' : 'hidden' }}>{children}</Box>
     </>
   )

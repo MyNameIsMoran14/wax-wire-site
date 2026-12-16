@@ -1,4 +1,3 @@
-// Adapted from React Bits Code Slots by David Haz. See LICENSE.md.
 'use client';
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';

@@ -2,8 +2,6 @@ import { Mesh, Program, Renderer, Triangle } from 'ogl'
 import { useEffect, useRef } from 'react'
 import './GradientBlinds.css'
 
-// Ported from reactbits.dev/backgrounds/gradient-blinds (MIT-style, free to use).
-// WebGL shader via `ogl` — kept verbatim, only typed for our project.
 
 const MAX_COLORS = 8
 
@@ -319,10 +317,6 @@ void main() {
     const loop = (t: number) => {
       rafRef.current = requestAnimationFrame(loop)
       uniforms.iTime.value = t * 0.001
-      // The spotlight starts centered and eases toward wherever the mouse
-      // actually is — on a fresh mount/reload that catch-up reads as a
-      // jarring jump. Fading the spot in from 0 opacity over the same
-      // window hides the repositioning; only the settled position is seen.
       if (entryStart === null) entryStart = t
       const entryT = Math.min(1, (t - entryStart) / ENTRY_FADE_MS)
       uniforms.uSpotlightOpacity.value = spotlightOpacity * entryT

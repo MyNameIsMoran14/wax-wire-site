@@ -18,14 +18,7 @@ class AuthController
 {
     private const REFRESH_COOKIE = 'refresh_token';
     private const REFRESH_TTL_DAYS = 30;
-    // How long after a token's rotation a "this token is already revoked"
-    // sighting is still chalked up to an ordinary multi-tab race rather than
-    // treated as proof of theft. Real attackers replay stolen tokens well
-    // after the fact, not within the same instant as the legitimate rotation.
     private const REUSE_GRACE_SECONDS = 5;
-    // A valid-format bcrypt hash of an unguessable string nobody could ever type
-    // as a password. Used to keep password_verify()'s cost constant when the
-    // email doesn't exist, so "no such user" and "wrong password" take the same time.
     private const DUMMY_PASSWORD_HASH = '$2y$10$eImiTXuWVxfM37uY4JANjQZ8Z1p6c7v3l4XW9k1r2q3s4t5u6v7w8';
 
     public function register(Request $request): void
@@ -71,10 +64,6 @@ class AuthController
         }
 
         $user = UserModel::findByEmail($data['email']);
-        // Always run password_verify, even for an unknown email — otherwise
-        // "no such user" short-circuits and returns measurably faster than
-        // "wrong password", letting an attacker enumerate registered emails
-        // by timing the response.
         $hashToCheck = $user['password_hash'] ?? self::DUMMY_PASSWORD_HASH;
         $passwordOk = password_verify($data['password'], $hashToCheck);
         if ($user === null || !$passwordOk || (isset($user['has_password']) && (int) $user['has_password'] === 0)) {
@@ -101,7 +90,6 @@ class AuthController
         $id = bin2hex(random_bytes(24));
         $code = (string) random_int(100000, 999999);
         $hash = hash_hmac('sha256', $id . ':' . $code, \App\Core\Config::get()['jwt_secret']);
-        // Reserve the email while sending, so concurrent requests cannot send twice.
         $pdo->exec('BEGIN IMMEDIATE');
         try {
             $pdo->prepare('DELETE FROM email_login_codes WHERE expires_at <= ?')->execute([time()]);
@@ -131,7 +119,6 @@ class AuthController
             error_log('Email login delivery failed: ' . $e->getMessage());
             Response::error('mail_unavailable', 'Не удалось отправить письмо. Попробуйте позже', 503);
         }
-        // Keep the newest request only after its delivery succeeds.
         $pdo->prepare('DELETE FROM email_login_codes WHERE email = ? AND id != ?')->execute([$email, $id]);
         Response::json(['challenge_id' => $id, 'expires_in' => 600, 'resend_after' => 60]);
     }
@@ -233,17 +220,6 @@ class AuthController
         }
 
         if ($stored['revoked_at'] !== null) {
-            // This exact token was already rotated away once before — but
-            // "already revoked" alone doesn't prove theft. A single-threaded
-            // dev server processes requests one at a time, so two browser
-            // tabs reloading at once produce exactly this: tab A's request
-            // runs first and rotates the token, then tab B's request (sent
-            // at basically the same moment, using the now-stale cookie) sees
-            // it as already-revoked purely because it got processed second.
-            // Nuking every session here would kill tab A's brand-new token
-            // along with it. A short grace window tells the two apart: a
-            // real thief replaying a stolen token does so well after the
-            // legitimate rotation, not within the same instant.
             $revokedSecondsAgo = time() - strtotime($stored['revoked_at']);
             if ($revokedSecondsAgo > self::REUSE_GRACE_SECONDS) {
                 RefreshTokenModel::revokeAllForUser((int) $stored['user_id']);
@@ -284,7 +260,6 @@ class AuthController
 
     public function logout(Request $request): void
     {
-        // The HttpOnly refresh cookie identifies the session even after JWT expiry.
         $token = $request->cookie(self::REFRESH_COOKIE);
         if ($token !== null) {
             RefreshTokenModel::revoke(Auth::hashRefreshToken($token));
@@ -388,16 +363,8 @@ class AuthController
         ]);
     }
 
-    // IP-scoped brute-force guard for register/login. Keyed by action so a
-    // burst of registrations doesn't also lock out logins from the same IP.
     private function enforceRateLimit(string $action, int $maxAttempts, int $windowSeconds): void
     {
-        // Note: trusts REMOTE_ADDR as-is, so behind a reverse proxy every
-        // client would share one bucket (the proxy's IP) unless the proxy is
-        // configured to set — and this app is made to trust — a real client
-        // IP header. No such setup here, so left as REMOTE_ADDR: correct for
-        // direct access (how this project actually runs), the proxy case is
-        // out of scope until there's an actual deployment target to match.
         $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
         $key = "{$action}:{$ip}";
 

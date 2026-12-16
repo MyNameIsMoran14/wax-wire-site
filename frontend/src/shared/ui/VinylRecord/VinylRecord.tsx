@@ -5,12 +5,11 @@ import { useScratchSound } from '@/shared/lib/useScratchSound'
 interface VinylRecordProps {
   size?: number
   spinning?: boolean
-  /** Grab-and-scratch with the cursor, plus a synthesized scratch sound. */
   interactive?: boolean
 }
 
 const GROOVES = [1, 2, 3, 4, 5]
-const DEG_PER_MS = 360 / 6000 // matches the old 6s/revolution CSS animation
+const DEG_PER_MS = 360 / 6000
 
 const angleAt = (clientX: number, clientY: number, rect: DOMRect) => {
   const cx = rect.left + rect.width / 2
@@ -18,7 +17,6 @@ const angleAt = (clientX: number, clientY: number, rect: DOMRect) => {
   return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI
 }
 
-// Shortest signed difference between two angles, handling the 360deg wrap.
 const angleDelta = (from: number, to: number) => {
   let d = (to - from) % 360
   if (d > 180) d -= 360
@@ -26,14 +24,7 @@ const angleDelta = (from: number, to: number) => {
   return d
 }
 
-// Perfectly concentric circles have full rotational symmetry, so a plain
-// disc never visibly "spins" no matter the animation — the eye needs an
-// off-center detail to track. The gloss wedge and seam line below are that
-// anchor; everything else stays symmetric.
 //
-// Rotation is driven entirely from JS (rAF), not a CSS @keyframes loop, so
-// grabbing the record mid-spin and letting go never causes a visual jump —
-// there's a single source of truth for the current angle at all times.
 export function VinylRecord({ size = 380, spinning = true, interactive = false }: VinylRecordProps) {
   const svgRef = useRef<SVGSVGElement | null>(null)
   const rotationRef = useRef(0)
@@ -45,9 +36,6 @@ export function VinylRecord({ size = 380, spinning = true, interactive = false }
 
   useEffect(() => {
     let rafId: number
-    // Reset on every (re)start, not just once: if this effect re-runs (e.g.
-    // `spinning` toggles) mid-animation, a stale timestamp from before the
-    // restart would make the next dt huge and snap the rotation forward.
     lastFrameRef.current = null
     const tick = (t: number) => {
       rafId = requestAnimationFrame(tick)
@@ -65,16 +53,12 @@ export function VinylRecord({ size = 380, spinning = true, interactive = false }
     return () => cancelAnimationFrame(rafId)
   }, [spinning])
 
-  // Release the AudioContext when the record leaves the page — otherwise it
-  // outlives the component, and browsers cap how many can exist at once.
   useEffect(() => {
     return () => scratch.dispose()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handlePointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
-    // Ignore a second finger/pointer while already dragging with one —
-    // otherwise two concurrent scratch sounds start and only one ever stops.
     if (!interactive || activePointerIdRef.current !== null) return
     const el = svgRef.current
     if (!el) return
@@ -141,14 +125,11 @@ export function VinylRecord({ size = 380, spinning = true, interactive = false }
         <circle key={i} cx={210} cy={210} r={210 - i * 26} fill="none" stroke="#2c2825" strokeWidth={1} />
       ))}
 
-      {/* Glossy highlight sweep — breaks symmetry, sells the spin, looks premium */}
       <circle cx={210} cy={210} r={210} fill="url(#vinyl-gloss)" />
 
-      {/* Groove-in seam — a faint radial scratch, gives the eye a fixed point to track */}
       <line x1={210} y1={135} x2={210} y2={18} stroke="#3a3532" strokeWidth={1.5} strokeLinecap="round" opacity={0.8} />
 
       <circle cx={210} cy={210} r={75} fill="#8C2F27" />
-      {/* Label tick — small asymmetric mark, doubles as a spindle-hole reference */}
       <line x1={210} y1={210} x2={210} y2={148} stroke="#F7F3EC" strokeWidth={2} strokeLinecap="round" opacity={0.55} />
       <circle cx={210} cy={210} r={8} fill="#F7F3EC" />
     </Box>

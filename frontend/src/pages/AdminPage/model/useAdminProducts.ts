@@ -5,10 +5,6 @@ import type { ProductFormValues } from './types'
 
 const PRODUCTS_KEY = ['admin', 'products']
 
-// The whole catalog comes back in one request — pagination is purely a
-// rendering concern (see the scroll-triggered reveal in ProductsTab), not a
-// network one. Fine for admin-panel catalog sizes; would need revisiting
-// if the catalog ever grew into the thousands.
 export function useAdminProducts() {
   return useQuery({ queryKey: PRODUCTS_KEY, queryFn: adminApi.fetchProducts })
 }

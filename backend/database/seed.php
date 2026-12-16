@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-// Populates genres/products/product_tracklist with demo catalog data —
-// same artists/titles/prices the frontend was using as mock data, so
-// switching the catalog page over to the real API doesn't change what's on screen.
-// Idempotent: does nothing if products already exist.
-// Run: php database/seed.php
 
 $dbPath = __DIR__ . '/vinyl.sqlite';
 $pdo = new PDO('sqlite:' . $dbPath);
@@ -64,8 +59,6 @@ foreach ($products as $p) {
         $createdAt,
     ]);
 
-    // Placeholder tracklist for music items — real track data is out of
-    // scope for the seed, just enough rows for the detail page to render.
     if ($p['type'] !== 'equipment') {
         for ($i = 1; $i <= 6; $i++) {
             $insertTrack->execute([$p['id'], $i, "Track $i", 180 + $i * 15]);

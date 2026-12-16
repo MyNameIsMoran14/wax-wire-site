@@ -10,10 +10,6 @@ use App\Models\ProductModel;
 
 class ProductController
 {
-    // Filters are all optional query params — an unknown/malformed value
-    // (bad type enum, non-numeric price) is silently dropped rather than
-    // a 400, same as any public search endpoint: garbage in just means
-    // that filter doesn't apply, not a client error worth failing the request over.
     public function index(Request $request): void
     {
         $filters = [];

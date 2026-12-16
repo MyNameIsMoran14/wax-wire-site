@@ -40,7 +40,6 @@ class CodeMailer
                 . chunk_split(base64_encode("Код входа в Wax & Wire: $code\nКод действует 10 минут."))
                 . "\r\n.";
             self::command($socket, $message, 250);
-            // The server has accepted delivery. Closing the connection ends the session.
         } finally {
             fclose($socket);
         }

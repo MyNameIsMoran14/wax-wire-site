@@ -70,9 +70,6 @@ interface FlipCardProps {
   className?: string
 }
 
-// Ported from reactbits.dev/micro/flip-card — 3D tilt/drag/glare flip card
-// built on `motion`. Logic untouched from the source; only typed for TS and
-// re-pointed at our own brand colors by default (see FlipCard.css).
 export default function FlipCard({
   front = null,
   back = null,
@@ -175,7 +172,6 @@ export default function FlipCard({
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
-      // Pointer capture can fail silently on some platforms — non-fatal.
     }
     spin.current?.stop()
     grip.current = {
@@ -226,7 +222,6 @@ export default function FlipCard({
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
     } catch {
-      // Same as above — releasing an already-lost capture is harmless.
     }
     setDragging(false)
     if (e.pointerType === 'touch' || !rootRef.current?.matches(':hover')) rest()

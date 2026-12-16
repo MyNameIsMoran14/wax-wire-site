@@ -16,9 +16,6 @@ export function useOrder(id: number) {
   return useQuery({ queryKey: ['order', id], queryFn: () => orderApi.fetchOrder(id), enabled: isAuthenticated && Number.isFinite(id) })
 }
 
-// Checkout clears the cart server-side, so a successful order also
-// invalidates the cart query — otherwise CartPage would keep showing
-// already-ordered items until something else happened to refetch it.
 export function useCreateOrder() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -30,8 +27,6 @@ export function useCreateOrder() {
   })
 }
 
-// Cancelling restores stock server-side, so catalog/product queries would
-// show stale (too-low) stock until something else refetched them.
 export function useCancelOrder() {
   const queryClient = useQueryClient()
   return useMutation({

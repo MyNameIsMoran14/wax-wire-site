@@ -12,9 +12,6 @@ interface RevealProps {
 const prefersReducedMotion =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-// Pure opacity fade — no movement, no scale. Slow and understated on purpose.
-// Gated on both scroll-into-view AND the splash having finished — an element
-// already in the viewport behind the splash must not fire early.
 export function Reveal({ children, delay = 0, once = true }: RevealProps) {
   const { ref, inView } = useInView<HTMLDivElement>({ once })
   const appReady = useAppReadyStore((s) => s.ready)

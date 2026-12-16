@@ -59,9 +59,6 @@ class OrderController
         Response::json($order);
     }
 
-    // Customers can only back out of an order before it's actually left the
-    // shop — once it's shipped/completed/already cancelled, cancelling here
-    // is refused rather than silently relabeling a parcel that's in transit.
     public function cancel(Request $request, string $id): void
     {
         $user = Auth::requireAuth($request);

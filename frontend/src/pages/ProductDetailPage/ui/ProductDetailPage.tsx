@@ -34,9 +34,6 @@ export function ProductDetailPage() {
   const favorites = useFavorites()
   const toggleFavorite = useToggleFavorite()
   const addToCart = useAddToCart()
-  // See ProductCard for why this exists — PulseHeart's optimistic visual
-  // flip doesn't revert itself when the toggle request fails, so a failed
-  // mutation needs a forced remount to snap back to the real liked state.
   const [heartResetKey, setHeartResetKey] = useState(0)
 
   if (product.isLoading) {

@@ -28,15 +28,11 @@ class GenreModel
         return Database::table('genres')->where('id', $id)->update(['name' => $name]) > 0;
     }
 
-    // Products keep their row (genre_id just goes NULL via the FK's ON
-    // DELETE SET NULL) rather than being deleted along with the genre.
     public static function delete(int $id): bool
     {
         return Database::table('genres')->where('id', $id)->delete() > 0;
     }
 
-    // Checked explicitly (rather than letting the UNIQUE constraint throw)
-    // so a duplicate name comes back as a normal validation_error, not a 500.
     public static function nameExists(string $name, ?int $excludingId = null): bool
     {
         $stmt = Database::connection()->prepare(

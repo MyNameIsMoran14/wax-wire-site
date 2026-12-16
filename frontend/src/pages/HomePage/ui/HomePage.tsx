@@ -6,9 +6,6 @@ import { VinylRecord } from '@/shared/ui/VinylRecord'
 import { Footer } from '@/widgets/Footer'
 import { Header } from '@/widgets/Header'
 
-// Staggered entrance: each hero element gets a growing delay so the page
-// reveals top-to-bottom instead of popping in all at once. Gated on
-// appReady (splash fully finished), not on this component's own mount.
 function delayStyle(mounted: boolean, ms: number) {
   return { transitionDelay: mounted ? `${ms}ms` : '0ms' }
 }

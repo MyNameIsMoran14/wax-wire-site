@@ -12,14 +12,10 @@ class ProductModel
 
     private const VALID_TYPES = ['vinyl', 'cd', 'equipment'];
 
-    // Raw SQL rather than QueryBuilder here: the query needs optional
-    // AND-ed filters, a LIKE search across two columns, and a numeric CAST
-    // for sorting/range on the TEXT price column — none of which
-    // QueryBuilder's equality-only `where()` can express.
     /**
-     * @param array{genre?: int, type?: string, price_min?: string, price_max?: string, q?: string, sort?: string, page?: int, new?: bool} $filters
-     * @return array{items: list<array>, page: int, total: int}
-     */
+ * @param array{genre?: int, type?: string, price_min?: string, price_max?: string, q?: string, sort?: string, page?: int, new?: bool} $filters
+ * @return array{items:
+ */
     public static function search(array $filters): array
     {
         $pdo = Database::connection();
@@ -70,7 +66,7 @@ class ProductModel
         $orderSql = match ($filters['sort'] ?? 'new') {
             'price_asc' => 'CAST(p.price AS REAL) ASC',
             'price_desc' => 'CAST(p.price AS REAL) DESC',
-            default => 'p.id DESC', // "new" — id proxies insertion order
+            default => 'p.id DESC',
         };
 
         $page = max(1, (int) ($filters['page'] ?? 1));
@@ -106,7 +102,6 @@ class ProductModel
         return $row === false ? null : $row;
     }
 
-    /** Full unpaginated catalog for the admin list view, newest first — the client paginates rendering, not the request. */
     public static function allAdmin(): array
     {
         $stmt = Database::connection()->query(
@@ -136,7 +131,6 @@ class ProductModel
         ]);
     }
 
-    /** Partial update — only the keys present in $data are written. */
     public static function update(int $id, array $data): bool
     {
         if ($data === []) {
@@ -165,7 +159,6 @@ class ProductModel
         return $stmt->fetchAll();
     }
 
-    /** A row from search()/findById() (joined with genres) — no tracklist, used in list views. */
     public static function rowToPublic(array $row): array
     {
         return [
@@ -185,7 +178,6 @@ class ProductModel
         ];
     }
 
-    /** Full product incl. tracklist — used by the single-product endpoint. */
     public static function toDetailedPublic(array $row): array
     {
         return [
@@ -198,8 +190,6 @@ class ProductModel
         ];
     }
 
-    // Escapes SQLite LIKE wildcards in user input (%, _) so a search for e.g.
-    // "50%" is treated as a literal string, not a pattern.
     private static function escapeLike(string $value): string
     {
         return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);

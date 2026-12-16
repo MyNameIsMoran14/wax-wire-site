@@ -12,11 +12,6 @@ const theme = createTheme({
   },
   shape: { borderRadius: 4 },
   components: {
-    // CssBaseline colors `body`'s background but leaves `html` alone — on a
-    // page shorter than the viewport, the area below `body`'s content isn't
-    // guaranteed to inherit that color (browser-dependent), so a resize or a
-    // content-height change (e.g. an admin panel selection collapsing) can
-    // flash raw white beneath the footer. Coloring `html` too closes that gap.
     MuiCssBaseline: {
       styleOverrides: {
         html: { backgroundColor: '#F7F3EC' },
@@ -24,12 +19,8 @@ const theme = createTheme({
     },
     MuiButton: {
       styleOverrides: {
-        // Hover swaps the two styles: filled -> outline, outline -> filled.
-        // MUI dropped the combined `containedPrimary`/`outlinedPrimary` classes,
-        // so variant+color is matched by hand via ownerState instead.
         root: ({ ownerState }) => {
           // Nav-style text buttons (e.g. "Каталог", "Новинки"): no hover
-          // background pill, just the text turning brand burgundy.
           if (ownerState.variant === 'text') {
             return {
               transition: 'color 550ms cubic-bezier(0.22, 1, 0.36, 1)',

@@ -39,7 +39,7 @@ test('un-cancelling an order reclaims stock when enough is available', function 
 
 test('un-cancelling fails with insufficient_stock when stock was sold elsewhere, and rolls back', function () {
     $userId = makeUser('uncancel2@test.local');
-    $productId = makeProduct(stock: 1); // order wants 2, only 1 left
+    $productId = makeProduct(stock: 1);
     $orderId = makeOrder($userId, 'cancelled', [[$productId, 2]]);
 
     $threw = false;
