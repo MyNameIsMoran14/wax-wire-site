@@ -3,6 +3,7 @@ import { AdminPage } from '@/pages/AdminPage'
 import { CartPage } from '@/pages/CartPage'
 import { CatalogPage } from '@/pages/CatalogPage'
 import { FavoritesPage } from '@/pages/FavoritesPage'
+import { HelpPage } from '@/pages/HelpPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { OrdersPage } from '@/pages/OrdersPage'
@@ -21,6 +22,8 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/catalog', element: <CatalogPage /> },
       { path: '/new', element: <CatalogPage newOnly /> },
+      { path: '/faq', element: <HelpPage section="faq" /> },
+      { path: '/how-to-order', element: <HelpPage section="order" /> },
       { path: '/catalog/:id', element: <ProductDetailPage /> },
       {
         element: <AuthLayout />,

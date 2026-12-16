@@ -1,4 +1,4 @@
-import { Box, Stack, Typography } from '@mui/material'
+import { Box, Link, Stack, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
 
 const LINK_COLUMNS = [
@@ -6,6 +6,10 @@ const LINK_COLUMNS = [
   { title: 'Помощь', links: ['FAQ', 'Доставка', 'Оплата', 'Контакты'] },
   { title: 'О магазине', links: ['О нас', 'Блог', 'Вакансии'] },
 ] as const
+
+const LINK_TARGETS: Record<string, string> = {
+  Новинки: '/new', Пластинки: '/catalog?type=vinyl', Оборудование: '/catalog?type=equipment', FAQ: '/faq',
+}
 
 export function Footer() {
   return (
@@ -57,23 +61,10 @@ export function Footer() {
               <Typography variant="body2" sx={{ opacity: 0.6, fontWeight: 600 }}>
                 {column.title}
               </Typography>
-              {column.links.map((label) => (
-                // Plain (non-interactive) text on purpose: these pages don't
-                // exist yet. A focusable <button> with no onClick would be a
-                // dead stop for keyboard/screen-reader users — worse than an
-                // honest placeholder. Swap to a real <Link> once each page ships.
-                <Typography
-                  key={label}
-                  variant="body2"
-                  sx={{
-                    color: 'inherit',
-                    opacity: 0.85,
-                    transition: 'color 550ms cubic-bezier(0.22, 1, 0.36, 1)',
-                    '&:hover': { color: '#8C2F27' },
-                  }}
-                >
-                  {label}
-                </Typography>
+              {column.links.map((label) => LINK_TARGETS[label] ? (
+                <Link key={label} component={RouterLink} to={LINK_TARGETS[label]} underline="hover" variant="body2" sx={{ color: 'inherit', opacity: 0.85 }}>{label}</Link>
+              ) : (
+                <Typography key={label} variant="body2" sx={{ opacity: 0.85 }}>{label}</Typography>
               ))}
             </Stack>
           ))}

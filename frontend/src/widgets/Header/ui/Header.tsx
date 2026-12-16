@@ -2,7 +2,7 @@ import { resolveAssetUrl } from '@/shared/config/env'
 import { FavoriteBorder, KeyboardArrowDown, ShoppingBagOutlined } from '@mui/icons-material'
 import { Alert, AppBar, Avatar, Badge, Box, Button, ButtonBase, InputBase, Menu, MenuItem, Stack, Toolbar, Typography } from '@mui/material'
 import { type FormEvent, useState } from 'react'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Link as RouterLink, NavLink, useNavigate } from 'react-router-dom'
 import { useCart } from '@/entities/cart'
 import { useFavorites } from '@/entities/favorite'
 import { useAuthStore } from '@/entities/user'
@@ -11,8 +11,8 @@ import { useLogout } from '@/features/auth/logout'
 const NAV_LINKS = [
   { label: 'Каталог', to: '/catalog' },
   { label: 'Новинки', to: '/new' },
-  { label: 'FAQ' },
-  { label: 'Как заказать' },
+  { label: 'FAQ', to: '/faq' },
+  { label: 'Как заказать', to: '/how-to-order' },
 ] as const
 
 export function Header() {
@@ -59,21 +59,17 @@ export function Header() {
         </Typography>
 
         <Stack component="nav" aria-label="Основное меню" direction="row" sx={{ order: { xs: 2, lg: 0 }, width: { xs: '100%', lg: 'auto' }, flexGrow: 1, alignItems: 'center', justifyContent: { xs: 'space-between', lg: 'flex-start' }, gap: { xs: 1, lg: 3 }, flexWrap: 'wrap' }}>
-          {NAV_LINKS.map((link) =>
-            'to' in link ? (
-              <Button key={link.label} component={RouterLink} to={link.to} color="inherit" sx={{ minWidth: 0, px: 0, fontSize: { xs: 12, sm: 14 }, whiteSpace: 'nowrap' }}>
-                {link.label}
-              </Button>
-            ) : (
-              // Plain (non-interactive) text on purpose: this page doesn't
-              // exist yet. A focusable <button> with no onClick would be a
-              // dead stop for keyboard/screen-reader users — worse than an
-              // honest placeholder. Swap to a real nav Button once it ships.
-              <Typography key={link.label} variant="body2" sx={{ color: 'text.secondary', fontWeight: 500, fontSize: { xs: 12, sm: 14 }, whiteSpace: 'nowrap' }}>
-                {link.label}
-              </Typography>
-            ),
-          )}
+          {NAV_LINKS.map((link) => (
+            <Button
+              key={link.to}
+              component={NavLink}
+              to={link.to}
+              color="inherit"
+              sx={{ minWidth: 0, px: 0, fontSize: { xs: 12, sm: 14 }, whiteSpace: 'nowrap', '&.active': { color: 'primary.main', textDecoration: 'underline', textUnderlineOffset: '6px' } }}
+            >
+              {link.label}
+            </Button>
+          ))}
         </Stack>
 
         <Stack direction="row" sx={{ ml: 'auto', gap: { xs: 1, sm: 2 }, alignItems: 'center', flexShrink: 0 }}>

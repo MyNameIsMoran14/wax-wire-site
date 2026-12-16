@@ -16,6 +16,7 @@ const fadeIn = keyframes`
 function routeGroup(pathname: string): string {
   if (pathname === '/login' || pathname === '/register') return 'auth'
   if (pathname === '/new') return 'new'
+  if (pathname === '/faq' || pathname === '/how-to-order') return 'help'
   if (pathname.startsWith('/catalog')) return 'catalog'
   if (pathname.startsWith('/admin')) return 'admin'
   if (pathname === '/cart') return 'cart'
