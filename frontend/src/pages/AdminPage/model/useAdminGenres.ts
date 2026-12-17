@@ -11,7 +11,7 @@ export function useAdminGenres() {
 export function useCreateGenre() {
   const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
-    mutationFn: (name: string) => adminApi.createGenre(name),
+    mutationFn: adminApi.createGenre,
     onSuccess: invalidateCatalog,
   })
 }
@@ -27,7 +27,7 @@ export function useUpdateGenre() {
 export function useDeleteGenre() {
   const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
-    mutationFn: (id: number) => adminApi.deleteGenre(id),
+    mutationFn: adminApi.deleteGenre,
     onSuccess: invalidateCatalog,
   })
 }

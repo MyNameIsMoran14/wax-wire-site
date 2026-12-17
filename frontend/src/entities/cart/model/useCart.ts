@@ -28,7 +28,7 @@ export function useSetCartQuantity() {
 export function useRemoveFromCart() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (productId: number) => cartApi.removeItem(productId),
+    mutationFn: cartApi.removeItem,
     onSuccess: (cart) => queryClient.setQueryData(CART_KEY, cart),
   })
 }

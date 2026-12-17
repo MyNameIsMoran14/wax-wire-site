@@ -12,7 +12,7 @@ export function useAdminProducts() {
 export function useCreateProduct() {
   const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
-    mutationFn: (values: ProductFormValues) => adminApi.createProduct(values),
+    mutationFn: adminApi.createProduct,
     onSuccess: invalidateCatalog,
   })
 }
@@ -28,7 +28,7 @@ export function useUpdateProduct() {
 export function useDeleteProduct() {
   const invalidateCatalog = useInvalidateCatalog()
   return useMutation({
-    mutationFn: (id: number) => adminApi.deleteProduct(id),
+    mutationFn: adminApi.deleteProduct,
     onSuccess: invalidateCatalog,
   })
 }

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore, type UserRole } from '@/entities/user'
 import { adminApi } from './adminApi'
-import type { CreateUserPayload } from './types'
 
 const USERS_KEY = ['admin', 'users']
 
@@ -12,7 +11,7 @@ export function useAdminUsers() {
 export function useCreateUser() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (values: CreateUserPayload) => adminApi.createUser(values),
+    mutationFn: adminApi.createUser,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: USERS_KEY }),
   })
 }
