@@ -158,9 +158,21 @@ components:
           items: { $ref: '#/components/schemas/TracklistItem' }
         created_at: { type: string, format: date-time }
 
+    TracklistInput:
+      type: array
+      maxItems: 100
+      description: Полная замена треклиста. При PATCH без поля tracklist существующие треки сохраняются. Пустой массив удаляет все треки. Смена типа на equipment очищает треклист, непустой треклист для equipment запрещён. Номера назначаются по порядку элементов.
+      items:
+        type: object
+        required: [title, duration_seconds]
+        properties:
+          title: { type: string, minLength: 1, maxLength: 200 }
+          duration_seconds: { type: integer, minimum: 1, maximum: 86399 }
+
     ProductUpdate:
       type: object
       properties:
+        tracklist: { $ref: '#/components/schemas/TracklistInput' }
         title: { type: string }
         artist: { type: string }
         genre_id: { type: integer, nullable: true }
@@ -783,6 +795,7 @@ paths:
               type: object
               required: [title, artist, type, price, stock]
               properties:
+                tracklist: { $ref: '#/components/schemas/TracklistInput' }
                 title: { type: string }
                 artist: { type: string }
                 genre_id: { type: integer, nullable: true, description: Не указывается для equipment }

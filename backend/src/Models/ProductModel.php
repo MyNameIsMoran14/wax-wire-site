@@ -104,40 +104,109 @@ class ProductModel
 
     public static function allAdmin(): array
     {
-        $stmt = Database::connection()->query(
+        $pdo = Database::connection();
+        $products = $pdo->query(
             'SELECT p.*, g.id AS joined_genre_id, g.name AS joined_genre_name
-             FROM products p
-             LEFT JOIN genres g ON g.id = p.genre_id
-             ORDER BY p.id DESC',
-        );
-
-        return array_map([self::class, 'rowToPublic'], $stmt->fetchAll());
+             FROM products p LEFT JOIN genres g ON g.id = p.genre_id ORDER BY p.id DESC',
+        )->fetchAll();
+        $tracklists = [];
+        foreach ($pdo->query('SELECT product_id, position, title, duration_seconds FROM product_tracklist ORDER BY position') as $track) {
+            $productId = (int) $track['product_id'];
+            unset($track['product_id']);
+            $tracklists[$productId][] = $track;
+        }
+        return array_map(static fn (array $row) => [
+            ...self::rowToPublic($row),
+            'tracklist' => $tracklists[(int) $row['id']] ?? [],
+        ], $products);
     }
 
-    /** @param array{title: string, artist: string, genre_id: ?int, type: string, price: string, stock: int, year: ?int, description: ?string} $data */
+    /** @param array{title: string, artist: string, genre_id: ?int, type: string, price: string, stock: int, year: ?int, description: ?string, tracklist?: array} $data */
     public static function create(array $data): int
     {
-        return Database::table('products')->insert([
-            'title' => $data['title'],
-            'artist' => $data['artist'],
-            'genre_id' => $data['genre_id'],
-            'type' => $data['type'],
-            'price' => $data['price'],
-            'stock' => $data['stock'],
-            'year' => $data['year'],
-            'description' => $data['description'],
-            'cover_url' => null,
-            'created_at' => date('c'),
-        ]);
+        $tracklist = self::validateTracklist(array_key_exists('tracklist', $data) ? $data['tracklist'] : [], $data['type']);
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $id = Database::table('products')->insert([
+                'title' => $data['title'],
+                'artist' => $data['artist'],
+                'genre_id' => $data['genre_id'],
+                'type' => $data['type'],
+                'price' => $data['price'],
+                'stock' => $data['stock'],
+                'year' => $data['year'],
+                'description' => $data['description'],
+                'cover_url' => null,
+                'created_at' => date('c'),
+            ]);
+            self::replaceTracklist($id, $tracklist);
+            $pdo->commit();
+            return $id;
+        } catch (\Throwable $error) {
+            $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function update(int $id, array $data): bool
     {
-        if ($data === []) {
+        $pdo = Database::connection();
+        $pdo->exec('BEGIN IMMEDIATE');
+        try {
+            $product = self::findById($id);
+            if ($product === null) {
+                $pdo->exec('ROLLBACK');
+                return false;
+            }
+            $type = $data['type'] ?? $product['type'];
+            $tracklist = array_key_exists('tracklist', $data)
+                ? self::validateTracklist($data['tracklist'], $type)
+                : ($type === 'equipment' ? [] : null);
+            unset($data['tracklist']);
+            if ($data !== []) {
+                Database::table('products')->where('id', $id)->update($data);
+            }
+            if ($tracklist !== null) {
+                self::replaceTracklist($id, $tracklist);
+            }
+            $pdo->exec('COMMIT');
             return true;
+        } catch (\Throwable $error) {
+            $pdo->exec('ROLLBACK');
+            throw $error;
         }
+    }
 
-        return Database::table('products')->where('id', $id)->update($data) > 0;
+    private static function validateTracklist(mixed $tracks, string $type): array
+    {
+        if (!is_array($tracks) || !array_is_list($tracks) || count($tracks) > 100) {
+            throw new \InvalidArgumentException('Треклист должен содержать не более 100 треков');
+        }
+        if ($type === 'equipment' && $tracks !== []) {
+            throw new \InvalidArgumentException('У оборудования не может быть треклиста');
+        }
+        $result = [];
+        foreach ($tracks as $index => $track) {
+            if (!is_array($track) || !is_string($track['title'] ?? null)
+                || trim($track['title']) === '' || mb_strlen(trim($track['title'])) > 200
+                || !is_int($track['duration_seconds'] ?? null)
+                || $track['duration_seconds'] < 1 || $track['duration_seconds'] > 86399) {
+                throw new \InvalidArgumentException('Трек ' . ($index + 1) . ': укажите название до 200 символов и длительность от 1 секунды до 23:59:59');
+            }
+            $result[] = ['title' => trim($track['title']), 'duration_seconds' => $track['duration_seconds']];
+        }
+        return $result;
+    }
+
+    private static function replaceTracklist(int $productId, array $tracks): void
+    {
+        $pdo = Database::connection();
+        $pdo->prepare('DELETE FROM product_tracklist WHERE product_id = ?')->execute([$productId]);
+        $insert = $pdo->prepare('INSERT INTO product_tracklist (product_id, position, title, duration_seconds) VALUES (?, ?, ?, ?)');
+        foreach ($tracks as $index => $track) {
+            $insert->execute([$productId, $index + 1, $track['title'], $track['duration_seconds']]);
+        }
     }
 
     public static function delete(int $id): bool

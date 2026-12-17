@@ -51,16 +51,21 @@ class ProductController
             Response::error('validation_error', 'Жанр не найден', 400);
         }
 
-        $id = ProductModel::create([
-            'title' => (string) $data['title'],
-            'artist' => (string) $data['artist'],
-            'genre_id' => $genreId,
-            'type' => (string) $data['type'],
-            'price' => number_format((float) $data['price'], 2, '.', ''),
-            'stock' => (int) $data['stock'],
-            'year' => self::parseNullableInt($data['year'] ?? null),
-            'description' => $data['description'] ?? null,
-        ]);
+        try {
+            $id = ProductModel::create([
+                'title' => (string) $data['title'],
+                'artist' => (string) $data['artist'],
+                'genre_id' => $genreId,
+                'type' => (string) $data['type'],
+                'price' => number_format((float) $data['price'], 2, '.', ''),
+                'stock' => (int) $data['stock'],
+                'year' => self::parseNullableInt($data['year'] ?? null),
+                'description' => $data['description'] ?? null,
+                'tracklist' => array_key_exists('tracklist', $data) ? $data['tracklist'] : [],
+            ]);
+        } catch (\InvalidArgumentException $error) {
+            Response::error('validation_error', $error->getMessage(), 400);
+        }
 
         Response::json(ProductModel::toDetailedPublic(ProductModel::findById($id)), 201);
     }
@@ -110,7 +115,14 @@ class ProductController
             $update['genre_id'] = $genreId;
         }
 
-        ProductModel::update($productId, $update);
+        if (array_key_exists('tracklist', $data)) {
+            $update['tracklist'] = $data['tracklist'];
+        }
+        try {
+            ProductModel::update($productId, $update);
+        } catch (\InvalidArgumentException $error) {
+            Response::error('validation_error', $error->getMessage(), 400);
+        }
 
         Response::json(ProductModel::toDetailedPublic(ProductModel::findById($productId)));
     }
