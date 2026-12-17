@@ -1,3 +1,4 @@
+import type { TracklistItem } from '@/entities/product/model/types'
 import type { User, UserRole } from '@/entities/user'
 
 export interface AdminUser extends User {
@@ -19,6 +20,7 @@ export interface Genre {
 }
 
 export interface AdminProduct {
+  tracklist: TracklistItem[]
   id: number
   title: string
   artist: string
@@ -32,7 +34,13 @@ export interface AdminProduct {
   created_at: string
 }
 
+export interface TrackFormValues {
+  title: string
+  duration: string
+}
+
 export interface ProductFormValues {
+  tracklist: TrackFormValues[]
   title: string
   artist: string
   genreId: string
@@ -44,6 +52,7 @@ export interface ProductFormValues {
 }
 
 export const EMPTY_PRODUCT_FORM: ProductFormValues = {
+  tracklist: [],
   title: '',
   artist: '',
   genreId: '',
@@ -56,6 +65,10 @@ export const EMPTY_PRODUCT_FORM: ProductFormValues = {
 
 export function productToFormValues(product: AdminProduct): ProductFormValues {
   return {
+    tracklist: product.tracklist.map((track) => ({
+      title: track.title,
+      duration: `${Math.floor(track.duration_seconds / 60)}:${String(track.duration_seconds % 60).padStart(2, '0')}`,
+    })),
     title: product.title,
     artist: product.artist,
     genreId: product.genre ? String(product.genre.id) : '',

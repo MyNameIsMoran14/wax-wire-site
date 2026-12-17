@@ -1,3 +1,4 @@
+import { Add, ArrowDownward, ArrowUpward, DeleteOutlined } from '@mui/icons-material'
 import {
   Alert,
   Box,
@@ -7,6 +8,8 @@ import {
   DialogContent,
   DialogTitle,
   MenuItem,
+  IconButton,
+  Typography,
   Stack,
   TextField,
 } from '@mui/material'
@@ -40,6 +43,7 @@ interface ProductFormDialogProps {
 
 export function ProductFormDialog({ open, product, genres, submitting, error, onClose, onSubmit }: ProductFormDialogProps) {
   const [values, setValues] = useState<ProductFormValues>(EMPTY_PRODUCT_FORM)
+  const [trackError, setTrackError] = useState<string | null>(null)
   const [coverUrl, setCoverUrl] = useState<string | null>(null)
   const uploadImage = useUploadProductImage()
 
@@ -47,6 +51,7 @@ export function ProductFormDialog({ open, product, genres, submitting, error, on
     if (open) {
       setValues(product ? productToFormValues(product) : EMPTY_PRODUCT_FORM)
       setCoverUrl(product?.cover_url ?? null)
+      setTrackError(null)
       uploadImage.reset()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -57,7 +62,28 @@ export function ProductFormDialog({ open, product, genres, submitting, error, on
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
+    if (values.type !== 'equipment' && values.tracklist.some((track) => {
+      const [minutes, seconds] = track.duration.split(':').map(Number)
+      return !track.title.trim() || track.title.trim().length > 200
+        || !/^\d{1,4}:[0-5]\d$/.test(track.duration)
+        || minutes * 60 + seconds < 1 || minutes * 60 + seconds > 86399
+    })) {
+      setTrackError('У каждого трека должны быть название и длительность в формате м:сс, например 3:45')
+      return
+    }
+    setTrackError(null)
     onSubmit(values)
+  }
+
+  const moveTrack = (index: number, offset: number) => {
+    setValues((current) => {
+      const tracklist = [...current.tracklist]
+      const target = index + offset
+      const moved = tracklist[index]
+      tracklist[index] = tracklist[target]
+      tracklist[target] = moved
+      return { ...current, tracklist }
+    })
   }
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -180,6 +206,35 @@ export function ProductFormDialog({ open, product, genres, submitting, error, on
               minRows={3}
               fullWidth
             />
+            {values.type !== 'equipment' && (
+              <Stack spacing={2} sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 3 }}>
+                <Typography component="h2" variant="h6" sx={{ fontWeight: 600 }}>Треклист</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Порядок треков будет таким же в карточке товара. Длительность — минуты и секунды.
+                </Typography>
+                {trackError && <Alert severity="error">{trackError}</Alert>}
+                {values.tracklist.length === 0 && <Typography color="text.secondary">Треки пока не добавлены</Typography>}
+                {values.tracklist.map((track, index) => (
+                  <Stack key={index} spacing={1} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2.5 }}>
+                    <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Typography variant="body2" color="text.secondary">Трек {index + 1}</Typography>
+                      <Stack direction="row">
+                        <IconButton size="small" aria-label={`Поднять трек ${index + 1}`} disabled={submitting || index === 0} onClick={() => moveTrack(index, -1)}><ArrowUpward fontSize="small" /></IconButton>
+                        <IconButton size="small" aria-label={`Опустить трек ${index + 1}`} disabled={submitting || index === values.tracklist.length - 1} onClick={() => moveTrack(index, 1)}><ArrowDownward fontSize="small" /></IconButton>
+                        <IconButton size="small" color="primary" aria-label={`Удалить трек ${index + 1}`} disabled={submitting} onClick={() => set('tracklist', values.tracklist.filter((_, i) => i !== index))}><DeleteOutlined fontSize="small" /></IconButton>
+                      </Stack>
+                    </Stack>
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+                      <TextField label="Название трека" value={track.title} required fullWidth disabled={submitting} slotProps={{ htmlInput: { maxLength: 200 } }} onChange={(e) => set('tracklist', values.tracklist.map((item, i) => i === index ? { ...item, title: e.target.value } : item))} />
+                      <TextField label="Длительность" placeholder="3:45" value={track.duration} required disabled={submitting} sx={{ width: { xs: '100%', sm: 140 }, flexShrink: 0 }} slotProps={{ htmlInput: { pattern: '[0-9]{1,4}:[0-5][0-9]', maxLength: 7 } }} onChange={(e) => set('tracklist', values.tracklist.map((item, i) => i === index ? { ...item, duration: e.target.value } : item))} />
+                    </Stack>
+                  </Stack>
+                ))}
+                <Button variant="outlined" startIcon={<Add />} disabled={submitting || values.tracklist.length >= 100} sx={{ borderRadius: 999, alignSelf: 'flex-start' }} onClick={() => set('tracklist', [...values.tracklist, { title: '', duration: '' }])}>
+                  Добавить трек
+                </Button>
+              </Stack>
+            )}
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3, flexWrap: 'wrap', gap: 1 }}>

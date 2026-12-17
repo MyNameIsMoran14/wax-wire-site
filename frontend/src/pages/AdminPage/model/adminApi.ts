@@ -4,6 +4,10 @@ import type { AdminOrder, AdminProduct, AdminUser, CreateUserPayload, Genre, Ord
 
 function toPayload(values: ProductFormValues) {
   return {
+    tracklist: values.type === 'equipment' ? [] : values.tracklist.map((track) => {
+      const [minutes, seconds] = track.duration.split(':').map(Number)
+      return { title: track.title.trim(), duration_seconds: minutes * 60 + seconds }
+    }),
     title: values.title.trim(),
     artist: values.artist.trim(),
     genre_id: values.genreId === '' ? null : Number(values.genreId),
