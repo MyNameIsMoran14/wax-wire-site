@@ -13,9 +13,9 @@ class ProductModel
     private const VALID_TYPES = ['vinyl', 'cd', 'equipment'];
 
     /**
- * @param array{genre?: int, type?: string, price_min?: string, price_max?: string, q?: string, sort?: string, page?: int, new?: bool} $filters
- * @return array{items:
- */
+     * @param array{genre?: int, type?: string, price_min?: string, price_max?: string, q?: string, sort?: string, page?: int, new?: bool} $filters
+     * @return array{items: list<array>, page: int, total: int}
+     */
     public static function search(array $filters): array
     {
         $pdo = Database::connection();

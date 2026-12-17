@@ -94,9 +94,7 @@ class OrderModel
         return $order === false ? null : self::toPublic($order);
     }
 
-    /**
- * @return list<array>
- */
+    /** @return list<array> */
     public static function allForAdmin(?string $status = null): array
     {
         $sql = 'SELECT o.*, u.name AS user_name, u.email AS user_email FROM orders o JOIN users u ON u.id = o.user_id';

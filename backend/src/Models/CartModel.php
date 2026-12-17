@@ -8,9 +8,7 @@ use App\Core\Database;
 
 class CartModel
 {
-    /**
- * @return array{items:
- */
+    /** @return array{items: list<array{product: array, quantity: int}>, total: string} */
     public static function forUser(int $userId): array
     {
         $stmt = Database::connection()->prepare(

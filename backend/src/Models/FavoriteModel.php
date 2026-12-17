@@ -8,9 +8,7 @@ use App\Core\Database;
 
 class FavoriteModel
 {
-    /**
- * @return list<array>
- */
+    /** @return list<array> */
     public static function forUser(int $userId): array
     {
         $stmt = Database::connection()->prepare(
